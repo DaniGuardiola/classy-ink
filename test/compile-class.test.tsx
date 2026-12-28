@@ -49,6 +49,16 @@ test("supports the horizontal and vertical borders", () => {
   });
 });
 
+test("supports negative margins", () => {
+  expect(compileClass("-m-1 -mx-2 -mt-[3] -ml-0 mb-[-4]")).toEqual({
+    margin: -1,
+    marginX: -2,
+    marginTop: -3,
+    marginLeft: 0,
+    marginBottom: -4,
+  });
+});
+
 test.each<[string, ReturnType<typeof compileClass>]>([
   ["text-red text-blue", { color: "blue" }],
   ["text-blue text-red", { color: "red" }],
@@ -95,6 +105,9 @@ test.each([
   "border-t-foo",
   "border-x-round",
   "gap-x",
+  "-ml",
+  "-ml-[-1]",
+  "-p-1",
   "overflow-x",
   "overflow-x-foo",
   "constructor",

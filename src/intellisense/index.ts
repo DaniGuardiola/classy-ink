@@ -66,14 +66,19 @@ const config = {
         api.matchUtilities(
           {
             [name]: (value) => {
+              // Tailwind 4 turns `-m-1` into `calc(1 * -1)`, and 3 into `-1`.
+              const number = value.replace(/^calc\((.+) \* -1\)$/, "-$1");
               try {
-                return toDocs(`${name}-[${value}]`);
+                return toDocs(`${name}-[${number}]`);
               } catch {
                 return { "": "invalid" }; // hides it
               }
             },
           },
-          { values: Object.fromEntries(values.map((value) => [value, value])) },
+          {
+            values: Object.fromEntries(values.map((value) => [value, value])),
+            supportsNegativeValues: /^m[a-z]?$/.test(name), // margins
+          },
         );
       }
     }),

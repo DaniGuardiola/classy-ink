@@ -28,7 +28,7 @@ export type UtilityTransformers = Record<string, UtilityTransformer | Props>;
 
 /** Splits `gap-x-2` into `gap` and `x-2`. */
 export function parseFragment(fragment: string): UtilityData {
-  const [, head, rest] = fragment.match(/^([a-z]+)-(.+)$/) ?? [];
+  const [, head, rest] = fragment.match(/^(-?[a-z]+)-(.+)$/) ?? [];
   return head ? [head, rest] : [fragment, undefined];
 }
 
@@ -116,6 +116,7 @@ function isValidNumericValue(
 }
 
 export type NumericTransformerOptions = NumericValueOptions & {
+  negate?: boolean;
   defaultValue?: number;
   fallbackFn?: (
     property: string,
@@ -129,6 +130,7 @@ export function numericTransformer(
   {
     maxValue = DEFAULT_MAX_NUMERIC_VALUE,
     allowNegative = false,
+    negate = false,
     defaultValue,
     fallbackFn,
   }: NumericTransformerOptions = {},
@@ -159,7 +161,7 @@ export function numericTransformer(
       }
     }
 
-    return { [property]: numericValue };
+    return { [property]: negate ? 0 - numericValue : numericValue };
   };
 }
 

@@ -36,6 +36,7 @@ test.each([
   ["grow", "/* flexGrow: 1 */"],
   ["w-1/2", '/* width: "50%" */'],
   ["min-w-5", "/* minWidth: 5 */"],
+  ["-ml-1", "/* marginLeft: -1 */"],
   ["gap-x-[200]", "/* columnGap: 200 */"],
 ])("shows the Ink props of %s", async (className, docs) => {
   expect(await hover(className)).toContain(docs);

@@ -25,6 +25,9 @@ export const BASE_TRANSFORMER_MAP: UtilityTransformers = {
   ...spatialTransformers("m", (spatialValue) =>
     numericTransformer(`margin${spatialValue ?? ""}`, { allowNegative: true }),
   ),
+  ...spatialTransformers("-m", (spatialValue) =>
+    numericTransformer(`margin${spatialValue ?? ""}`, { negate: true }),
+  ),
 
   // padding
   ...spatialTransformers("p", (spatialValue) =>
