@@ -48,7 +48,7 @@ export function parseFragment(fragment: string): UtilityData {
   return [head, rest] as const;
 }
 
-const ARBITRARY_VALUE_REGEXP = `\\[(?<value>.*)\\]`;
+const ARBITRARY_VALUE_REGEXP = /^\[(?<value>.*)\]$/;
 export function parseArbitraryValue(rawValue: string): string | false {
   const match = rawValue.match(ARBITRARY_VALUE_REGEXP);
   if (!match || !match.groups) return false;

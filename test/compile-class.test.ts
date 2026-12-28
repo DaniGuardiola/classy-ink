@@ -27,3 +27,14 @@ test.each([
 ])("accepts the percentage in %s", (className, width) => {
   expect(compileClass(className)).toEqual({ width });
 });
+
+test.each([
+  "foo",
+  "w-foo",
+  "w-foo[3]",
+  "overflow-x-foo",
+  "overflow-x",
+  "border-foo",
+])("rejects %s", (className) => {
+  expect(() => compileClass(className)).toThrow();
+});

@@ -50,7 +50,7 @@ export const BASE_TRANSFORMER_MAP: UtilityTransformerMap = {
     if (isOverflowValue(value)) return { overflow: value };
     if (value && isFragment(value)) {
       const [dimention, dimentionValue] = parseFragment(value);
-      if (isOverflowDimention(dimention))
+      if (isOverflowDimention(dimention) && isOverflowValue(dimentionValue))
         return {
           [`overflow${OVERFLOW_DIMENTIONS_MAP[dimention]}`]: dimentionValue,
         };
