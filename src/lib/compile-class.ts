@@ -9,9 +9,21 @@ function utilityToInkProps(utility: string, currentProps: Props) {
   return value === undefined && transformer;
 }
 
+/**
+ * Ink knows that `ml-1` is more specific than `mx-2`, but it has no props for
+ * the horizontal or vertical borders. `border-x-red` sets the left and right
+ * colors, so it has to go before `border-l-blue`.
+ */
+function isAxisBorder(utility: string) {
+  return /^border-[xy]-/.test(utility);
+}
+
 export function compileClass(className: string): Props {
   const props: Props = {};
-  const utilities = className.split(/\s+/).filter(Boolean);
+  const utilities = className
+    .split(/\s+/)
+    .filter(Boolean)
+    .toSorted((a, b) => Number(isAxisBorder(b)) - Number(isAxisBorder(a)));
   for (const utility of utilities) {
     const utilityProps = utilityToInkProps(utility, props);
     if (!utilityProps)

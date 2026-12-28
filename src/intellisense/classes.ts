@@ -1,13 +1,13 @@
 import {
   ALIGN_ITEMS_VALUES,
   ALIGN_SELF_VALUES,
+  BORDER_SIDES,
   BOX_STYLES,
   COLORS,
   FLEX_DIRECTION_VALUES,
   FLEX_WRAP_VALUES,
   JUSTIFY_CONTENT_VALUES,
   OVERFLOW_VALUES,
-  SIDES,
   SPATIAL_VALUES,
   TEXT_TRUNCATE_VALUES,
   TEXT_WHITESPACE_VALUES,
@@ -29,9 +29,9 @@ export const STATIC_CLASSES: readonly string[] = [
 
   "border",
   ...suffix("border", BOX_STYLES),
-  ...suffix("border", SIDES),
-  ...["border", ...suffix("border", SIDES)].flatMap((name) =>
-    suffix(name, [...COLORS, "dim"]),
+  ...suffix("border", Object.keys(BORDER_SIDES)),
+  ...["border", ...suffix("border", Object.keys(BORDER_SIDES))].flatMap(
+    (name) => suffix(name, [...COLORS, "dim"]),
   ),
 
   ...suffix("flex", FLEX_DIRECTION_VALUES),

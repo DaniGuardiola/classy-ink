@@ -29,6 +29,26 @@ test.each([
   expect(compileClass(className)).toEqual({ width });
 });
 
+test("supports the horizontal and vertical borders", () => {
+  expect(compileClass("border-x")).toEqual({
+    borderStyle: "single",
+    borderTop: false,
+    borderRight: true,
+    borderBottom: false,
+    borderLeft: true,
+  });
+  expect(compileClass("border-t border-y")).toMatchObject({
+    borderTop: true,
+    borderBottom: true,
+  });
+  expect(compileClass("border-y-red border-x-dim")).toEqual({
+    borderTopColor: "red",
+    borderBottomColor: "red",
+    borderLeftDimColor: true,
+    borderRightDimColor: true,
+  });
+});
+
 test.each<[string, ReturnType<typeof compileClass>]>([
   ["text-red text-blue", { color: "blue" }],
   ["text-blue text-red", { color: "red" }],
@@ -47,6 +67,8 @@ test.each([
   ["border border-t"],
   ["border-t border-b border-round"],
   ["border-red border-t border-t-blue border-dim"],
+  ["border-x border-t"],
+  ["border-x-red border-l-blue"],
 ])("specific classes win over general ones in any order: %s", (className) => {
   function render(className: string) {
     return renderToString(
@@ -71,6 +93,7 @@ test.each([
   "italic-foo",
   "border-1",
   "border-t-foo",
+  "border-x-round",
   "gap-x",
   "overflow-x",
   "overflow-x-foo",
