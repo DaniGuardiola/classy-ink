@@ -1,0 +1,84 @@
+import { expect, test } from "bun:test";
+import { renderToString } from "ink";
+import { Box, compileClass, Text } from "../src/index.ts";
+
+test("turns classes into Ink props", () => {
+  expect(compileClass("flex-col w-1/2 px-2 text-red-bright")).toEqual({
+    flexDirection: "column",
+    width: "50%",
+    paddingX: 2,
+    color: "redBright",
+  });
+});
+
+test("accepts any whitespace between classes", () => {
+  expect(compileClass("\n  flex-col\n\tp-2  gap-1\n")).toEqual({
+    flexDirection: "column",
+    padding: 2,
+    gap: 1,
+  });
+});
+
+test.each([
+  ["w-[33.3%]", "33.3%"],
+  ["w-[39.655172%]", "39.655172%"],
+  ["w-23/58", "39.655172%"],
+  ["w-[50%]", "50%"],
+  ["w-full", "100%"],
+])("accepts the percentage in %s", (className, width) => {
+  expect(compileClass(className)).toEqual({ width });
+});
+
+test.each<[string, ReturnType<typeof compileClass>]>([
+  ["text-red text-blue", { color: "blue" }],
+  ["text-blue text-red", { color: "red" }],
+  ["w-10 w-9", { width: 9 }],
+  ["w-9 w-10", { width: 10 }],
+  ["flex hidden", { display: "none" }],
+  ["hidden flex", { display: "flex" }],
+  ["m-1 mt-2 m-3", { margin: 3, marginTop: 2 }],
+])("the last class wins in %s", (className, props) => {
+  expect(compileClass(className)).toEqual(props);
+});
+
+test.each([
+  ["p-1 px-2 pt-0"],
+  ["gap-1 gap-x-3"],
+  ["border border-t"],
+  ["border-t border-b border-round"],
+  ["border-red border-t border-t-blue border-dim"],
+])("specific classes win over general ones in any order: %s", (className) => {
+  function render(className: string) {
+    return renderToString(
+      <Box class={`flex-wrap w-9 ${className}`}>
+        <Text>one</Text>
+        <Text>two</Text>
+        <Text>three</Text>
+      </Box>,
+    );
+  }
+  const reversed = className.split(" ").reverse().join(" ");
+  expect(compileClass(reversed)).toEqual(compileClass(className));
+  expect(render(reversed)).toBe(render(className));
+});
+
+test.each([
+  "foo",
+  "Foo",
+  "w-",
+  "w-foo",
+  "w-foo[3]",
+  "italic-foo",
+  "border-1",
+  "border-t-foo",
+  "gap-x",
+  "overflow-x",
+  "overflow-x-foo",
+  "constructor",
+  "toString",
+  "valueOf",
+])("says which class is invalid: %s", (className) => {
+  expect(() => compileClass(`flex ${className}\np-1`)).toThrow(
+    `Invalid class "${className}" in "flex ${className}\\np-1"`,
+  );
+});

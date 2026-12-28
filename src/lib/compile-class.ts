@@ -11,7 +11,7 @@ function utilityToInkProps(utility: string, currentProps: Props) {
 
 export function compileClass(className: string): Props {
   const props: Props = {};
-  const utilities = className.split(/\s+/).filter(Boolean).sort();
+  const utilities = className.split(/\s+/).filter(Boolean);
   for (const utility of utilities) {
     const utilityProps = utilityToInkProps(utility, props);
     if (!utilityProps)
