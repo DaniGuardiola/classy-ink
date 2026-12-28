@@ -31,7 +31,7 @@ function utilityToInkProps(utility: string, currentProps: Props): Props {
 export function compileClass(className: string): Props {
   const props: Props = {};
   className
-    .split(" ")
+    .split(/\s+/)
     .filter(Boolean)
     .sort()
     .forEach((c) => {

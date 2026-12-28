@@ -9,3 +9,11 @@ test("turns classes into Ink props", () => {
     color: "redBright",
   });
 });
+
+test("accepts any whitespace between classes", () => {
+  expect(compileClass("\n  flex-col\n\tp-2  gap-1\n")).toEqual({
+    flexDirection: "column",
+    padding: 2,
+    gap: 1,
+  });
+});
