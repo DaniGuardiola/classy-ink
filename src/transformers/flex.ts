@@ -8,13 +8,13 @@ import {
   isFlexWrapValue,
   isJustifyContentValue,
   JUSTIFY_CONTENT_MAP,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
   isFragment,
   numericTransformer,
   parseFragment,
   type UtilityTransformerMap,
-} from "../shared.js";
+} from "../shared.ts";
 
 export const FLEX_TRANSFORMER_MAP: UtilityTransformerMap = {
   flex: (value) => {

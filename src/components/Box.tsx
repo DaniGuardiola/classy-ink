@@ -1,15 +1,12 @@
-import { Box as InkBox, type DOMElement } from "ink";
-import { type ComponentPropsWithoutRef, forwardRef } from "react";
+import { Box as InkBox } from "ink";
+import type { ComponentProps, ReactNode } from "react";
 
-import { useClassyInk } from "../lib/useClassyInk.js";
+import { useClassyInk } from "../lib/useClassyInk.ts";
 
-export type BoxProps = ComponentPropsWithoutRef<typeof InkBox> & {
-  class?: string;
+export type BoxProps = ComponentProps<typeof InkBox> & {
+  class?: string | undefined;
 };
 
-export const Box = forwardRef<DOMElement, BoxProps>(function Box(
-  { class: className, ...props },
-  ref,
-) {
-  return <InkBox ref={ref} {...useClassyInk(className)} {...props} />;
-});
+export function Box({ class: className, ...props }: BoxProps): ReactNode {
+  return <InkBox {...useClassyInk(className)} {...props} />;
+}

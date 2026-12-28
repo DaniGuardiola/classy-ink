@@ -1,0 +1,6 @@
+[lint]
+typeAware = true
+maxWarnings = 0
+
+[fmt]
+ignorePatterns = ["CHANGELOG.md"] # written by Changesets

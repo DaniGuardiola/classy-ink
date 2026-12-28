@@ -3,9 +3,9 @@ import {
   COLORS,
   SIDES,
   SIDES_AND_CORNERS_MAP,
-} from "../data/index.js";
-import { kebabCaseToCamelCase } from "../shared.js";
-import { colorHighlight, combinations, type Utilities } from "./shared.js";
+} from "../data/index.ts";
+import { kebabCaseToCamelCase } from "../shared.ts";
+import { colorHighlight, combinations, type Utilities } from "./shared.ts";
 
 export const BORDER_UTILITIES: Utilities = {
   // border

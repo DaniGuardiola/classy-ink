@@ -3,12 +3,12 @@ import {
   SPATIAL_VALUES,
   SPATIAL_VALUES_MAP,
   type SpatialValueOutput,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
   numericTransformer,
   type NumericTransformerOptions,
   type Props,
-} from "../shared.js";
+} from "../shared.ts";
 
 // types
 // -----
@@ -39,11 +39,11 @@ function arrayToIdentityObject(array: unknown[]) {
   }, {});
 }
 
-export const DEFAULT_NUMERIC_VALUES = arrayToIdentityObject(
+export const DEFAULT_NUMERIC_VALUES: DynamicUtilityValues = arrayToIdentityObject(
   positiveIntegerRange(128),
 );
 
-export const SMALL_NUMERIC_VALUES = arrayToIdentityObject(
+export const SMALL_NUMERIC_VALUES: DynamicUtilityValues = arrayToIdentityObject(
   positiveIntegerRange(12),
 );
 
@@ -55,11 +55,11 @@ function generatePercentages(denominator: number) {
   return percentages;
 }
 const ALLOWED_DENOMINATORS = [2, 3, 4, 5, 6, 12];
-export const FRACTIONAL_VALUES = [
+export const FRACTIONAL_VALUES: string[] = [
   ...ALLOWED_DENOMINATORS.map(generatePercentages).flat(),
   "full",
 ];
-export const DEFAULT_NUMERIC_AND_PERCENTAGE_VALUES = {
+export const DEFAULT_NUMERIC_AND_PERCENTAGE_VALUES: DynamicUtilityValues = {
   ...DEFAULT_NUMERIC_VALUES,
   ...arrayToIdentityObject(FRACTIONAL_VALUES),
 };
@@ -72,7 +72,7 @@ export function spatialUtilities(
   createUtility: (
     spatialValue?: SpatialValueOutput,
   ) => StaticUtility | DynamicUtility,
-) {
+): Utilities {
   const utilities: Utilities = {
     [utility]: createUtility(),
   };
@@ -103,14 +103,10 @@ export function numericUtility(
       if (!result) return INVALID_UTILITY;
 
       const entries = Object.entries(result);
-      if (entries.length > 1) throw new Error("Unexpected result");
+      const [entry] = entries;
+      if (!entry || entries.length > 1) throw new Error("Unexpected result");
 
-      {
-        const [key, value] = entries[0];
-        if (typeof value === "string" && value.endsWith("%"))
-          return `${key}: "${value}"`;
-        return `${key}: ${value}`;
-      }
+      return `${entry[0]}: ${JSON.stringify(entry[1])}`;
     },
     valuesWithDefault,
   ];
@@ -120,7 +116,7 @@ export function combinations<T extends string>(
   values: readonly T[],
   getName: (value: T) => string,
   getValue: (value: T) => StaticUtility,
-) {
+): StaticUtilities {
   return values.reduce(
     (acc, value) => {
       acc[getName(value)] = getValue(value);
@@ -135,6 +131,6 @@ export function combinations<T extends string>(
 
 export const INVALID_UTILITY = "<INVALID>";
 
-export function colorHighlight(color: Color) {
+export function colorHighlight(color: Color): string {
   return `$color$:${color}`;
 }

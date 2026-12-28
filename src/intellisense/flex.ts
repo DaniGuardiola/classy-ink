@@ -8,13 +8,13 @@ import {
   FLEX_WRAP_VALUES,
   JUSTIFY_CONTENT_MAP,
   JUSTIFY_CONTENT_VALUES,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
   combinations,
   numericUtility,
   SMALL_NUMERIC_VALUES,
   type Utilities,
-} from "./shared.js";
+} from "./shared.ts";
 
 export const FLEX_UTILITIES: Utilities = {
   // display

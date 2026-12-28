@@ -1,12 +1,14 @@
-import { type Color } from "../../data/colors.js";
-import { Box, Text } from "../../index.js"; // "classy-ink"
-import { clsx } from "../lib/clsx.js";
+import type { ReactNode } from "react";
+
+import type { Color } from "../../data/colors.ts";
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+import { clsx } from "../lib/clsx.ts";
 
 const COLORS: Color[] = ["red", "yellow", "green", "blue", "magenta"];
 
 type RainboxTextProps = { text: string; class?: string };
 
-export function RainboxText({ text, class: className }: RainboxTextProps) {
+export function RainboxText({ text, class: className }: RainboxTextProps): ReactNode {
   const lines = text.split("\n");
   const coloredLines = lines.map((line, lineI) => (
     <Box key={lineI}>

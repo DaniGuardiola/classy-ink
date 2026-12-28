@@ -1,10 +1,10 @@
-import { type BoxProps, type TextProps } from "ink";
+import type { BoxProps, TextProps } from "ink";
 
 import {
   SPATIAL_VALUES,
   SPATIAL_VALUES_MAP,
   type SpatialValueOutput,
-} from "./data/index.js";
+} from "./data/index.ts";
 
 // types
 // -----
@@ -30,7 +30,7 @@ const HEAD_REGEXP = "(?<head>[a-z]+)";
 const REST_REGEXP = "(-(?<rest>.+?))?";
 const FRAGMENT_REGEXP = new RegExp(`^${HEAD_REGEXP}${REST_REGEXP}$`);
 
-export function isFragment(fragment: unknown) {
+export function isFragment(fragment: unknown): boolean {
   if (typeof fragment !== "string") return false;
   const match = fragment.match(FRAGMENT_REGEXP);
   if (!match || !match.groups) return false;
@@ -49,7 +49,7 @@ export function parseFragment(fragment: string): UtilityData {
 }
 
 const ARBITRARY_VALUE_REGEXP = `\\[(?<value>.*)\\]`;
-export function parseArbitraryValue(rawValue: string) {
+export function parseArbitraryValue(rawValue: string): string | false {
   const match = rawValue.match(ARBITRARY_VALUE_REGEXP);
   if (!match || !match.groups) return false;
   const { value } = match.groups;
@@ -83,7 +83,7 @@ export function parseFractionalValue(value: string): string | false {
 }
 
 const PERCENTAGE_VALUE_REGEXP = /^(?<value>\d{1,6})%$/;
-export function parsePercentageValue(value: string) {
+export function parsePercentageValue(value: string): string | false {
   const match = value.match(PERCENTAGE_VALUE_REGEXP);
   if (!match || !match.groups) return false;
   const { value: percentage } = match.groups;
@@ -105,8 +105,8 @@ type KebabCaseToCamelCase<S extends string> = S extends `${infer T}-${infer U}`
 export function kebabCaseToCamelCase<S extends string>(
   s: S,
 ): KebabCaseToCamelCase<S> {
-  return s.replace(/-([a-z])/g, (m) =>
-    m[1].toUpperCase(),
+  return s.replace(/-([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
   ) as KebabCaseToCamelCase<S>;
 }
 
@@ -179,7 +179,10 @@ export function numericTransformer(
   };
 }
 
-export function percentageFallback(property: string, value: string) {
+export function percentageFallback(
+  property: string,
+  value: string,
+): Props | false {
   let percentage = parseFractionalValue(value);
   if (!percentage) percentage = parsePercentageValue(value);
   if (!percentage) {
@@ -192,7 +195,7 @@ export function percentageFallback(property: string, value: string) {
 export function spatialTransformers(
   utility: string,
   createTransformer: (spatialValue?: SpatialValueOutput) => UtilityTransformer,
-) {
+): UtilityTransformerMap {
   const transformers: UtilityTransformerMap = {
     [utility]: createTransformer(),
   };

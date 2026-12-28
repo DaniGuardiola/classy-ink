@@ -3,8 +3,8 @@ import {
   isTextTruncateValue,
   isTextWhitespaceValue,
   TEXT_WHITESPACE_MAP,
-} from "../data/index.js";
-import { kebabCaseToCamelCase, type UtilityTransformerMap } from "../shared.js";
+} from "../data/index.ts";
+import { kebabCaseToCamelCase, type UtilityTransformerMap } from "../shared.ts";
 
 export const TEXT_TRANSFORMER_MAP: UtilityTransformerMap = {
   // wrapping

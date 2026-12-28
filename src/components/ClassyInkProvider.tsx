@@ -1,8 +1,8 @@
 import { type ReactNode, useMemo } from "react";
 
-import { createLruCache } from "../lib/create-lru-cache.js";
-import { type Props } from "../shared.js";
-import { ClassyInkContext } from "./context.js";
+import { createLruCache } from "../lib/create-lru-cache.ts";
+import type { Props } from "../shared.ts";
+import { ClassyInkContext } from "./context.tsx";
 
 const DEFAULT_MAX_CACHE_SIZE = 500;
 
@@ -14,7 +14,7 @@ export type ClassyInkProviderProps = {
 export function ClassyInkProvider({
   maxCacheSize = DEFAULT_MAX_CACHE_SIZE,
   children,
-}: ClassyInkProviderProps) {
+}: ClassyInkProviderProps): ReactNode {
   const cache = useMemo(
     () =>
       maxCacheSize > 0

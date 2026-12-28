@@ -1,10 +1,10 @@
-import { type Config } from "tailwindcss";
+import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin.js";
 
-import { type Color, isColor } from "../data/index.js";
-import { BASE_UTILITIES } from "./base.js";
-import { BORDER_UTILITIES } from "./border.js";
-import { FLEX_UTILITIES } from "./flex.js";
+import { type Color, isColor } from "../data/index.ts";
+import { BASE_UTILITIES } from "./base.ts";
+import { BORDER_UTILITIES } from "./border.ts";
+import { FLEX_UTILITIES } from "./flex.ts";
 import {
   type DynamicUtilities,
   type DynamicUtility,
@@ -12,8 +12,8 @@ import {
   type StaticUtilities,
   type StaticUtility,
   type Utilities,
-} from "./shared.js";
-import { TEXT_UTILITIES } from "./text.js";
+} from "./shared.ts";
+import { TEXT_UTILITIES } from "./text.ts";
 
 const UTILITIES: Utilities = {
   ...BASE_UTILITIES,
@@ -92,26 +92,28 @@ function wrapDynamicUtility([fn, values]: DynamicUtility) {
   ] as const;
 }
 
-export const tailwindConfig: Config = {
+const config = {
   content: [],
   plugins: [
-    plugin(function ({ addUtilities, matchUtilities }) {
+    plugin((api) => {
       // static utilities
-      const processedStaticUtilities: Parameters<typeof addUtilities>[0] = {};
+      const processedStaticUtilities: Parameters<typeof api.addUtilities>[0] = {};
       Object.entries(STATIC_UTILITIES).forEach(([className, docs]) => {
         processedStaticUtilities[`.${className}`] = utilityToDocs(docs);
       });
-      addUtilities(processedStaticUtilities);
+      api.addUtilities(processedStaticUtilities);
 
       // dynamic utilities
       Object.entries(DYNAMIC_UTILITIES).forEach(([className, utility]) => {
         const [fn, values] = wrapDynamicUtility(utility);
-        matchUtilities<string | number, unknown>(
+        api.matchUtilities(
           { [className]: fn },
           values ? { values } : undefined,
         );
       });
     }),
   ],
-  corePlugins: [],
+  corePlugins: [], // only Tailwind 3 has this
 };
+
+export const tailwindConfig: Config = config;

@@ -4,7 +4,7 @@ import {
   isSizeDimention,
   OVERFLOW_DIMENTIONS_MAP,
   SIZE_DIMENTIONS_MAP,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
   isFragment,
   numericTransformer,
@@ -12,7 +12,7 @@ import {
   percentageFallback,
   spatialTransformers,
   type UtilityTransformerMap,
-} from "../shared.js";
+} from "../shared.ts";
 
 export const BASE_TRANSFORMER_MAP: UtilityTransformerMap = {
   // display

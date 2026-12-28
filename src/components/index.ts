@@ -1,2 +1,2 @@
-export * from "./Box.js";
-export * from "./Text.js";
+export * from "./Box.tsx";
+export * from "./Text.tsx";

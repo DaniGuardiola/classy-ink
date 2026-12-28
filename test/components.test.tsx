@@ -1,0 +1,42 @@
+import { expect, test } from "bun:test";
+import { type DOMElement, renderToString } from "ink";
+import { BasicDemo } from "../src/demo/components/BasicDemo.tsx";
+import { BorderDemo } from "../src/demo/components/BorderDemo.tsx";
+import { FlexDemo } from "../src/demo/components/FlexDemo.tsx";
+import { FlexDemo2 } from "../src/demo/components/FlexDemo2.tsx";
+import { TextDemo } from "../src/demo/components/TextDemo.tsx";
+import { Box, Text } from "../src/index.ts";
+
+test("styles boxes and text", () => {
+  expect(
+    renderToString(
+      <Box class="border border-round px-2 w-10">
+        <Text class="truncate">Hello world</Text>
+      </Box>,
+    ),
+  ).toBe(["╭────────╮", "│  Hel…  │", "╰────────╯"].join("\n"));
+});
+
+test("props win over classes", () => {
+  expect(
+    renderToString(
+      <Box class="flex-col" flexDirection="row">
+        <Text>a</Text>
+        <Text>b</Text>
+      </Box>,
+    ),
+  ).toBe("ab");
+});
+
+test("passes the ref to Ink", () => {
+  const refs: (DOMElement | null)[] = [];
+  renderToString(<Box ref={(element) => void refs.push(element)} />);
+  expect(refs[0]?.nodeName).toBe("ink-box");
+});
+
+test.each([BasicDemo, FlexDemo, FlexDemo2, TextDemo, BorderDemo])(
+  "renders the demo page %p",
+  (Page) => {
+    expect(renderToString(<Page />)).not.toBeEmpty();
+  },
+);

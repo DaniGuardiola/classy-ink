@@ -5,13 +5,13 @@ import {
   OUTPUT_SIDES,
   type OutputSide,
   SIDES_AND_CORNERS_MAP,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
   kebabCaseToCamelCase,
   parseFragment,
   type Props,
   type UtilityTransformerMap,
-} from "../shared.js";
+} from "../shared.ts";
 
 function enableBorderSide(side: OutputSide, currentProps: Props) {
   const props: Props = {};

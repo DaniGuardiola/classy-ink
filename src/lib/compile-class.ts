@@ -1,5 +1,5 @@
-import { parseFragment, type Props } from "../shared.js";
-import { UTILITY_TRANSFORMER_MAP } from "../transformers/index.js";
+import { parseFragment, type Props } from "../shared.ts";
+import { UTILITY_TRANSFORMER_MAP } from "../transformers/index.ts";
 
 function transformUtility(
   name: string,

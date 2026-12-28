@@ -2,8 +2,8 @@ import {
   isSizeDimention,
   OVERFLOW_VALUES,
   SIZE_DIMENTIONS_MAP,
-} from "../data/index.js";
-import { parseFragment, percentageFallback } from "../shared.js";
+} from "../data/index.ts";
+import { parseFragment, percentageFallback } from "../shared.ts";
 import {
   combinations,
   DEFAULT_NUMERIC_AND_PERCENTAGE_VALUES,
@@ -11,7 +11,7 @@ import {
   numericUtility,
   spatialUtilities,
   type Utilities,
-} from "./shared.js";
+} from "./shared.ts";
 
 export const BASE_UTILITIES: Utilities = {
   // display
