@@ -17,7 +17,10 @@ export function isCorner(corner?: unknown): corner is Corner {
 }
 
 // sides and corners
-export const SIDES_AND_CORNERS: readonly (Side | Corner)[] = [...SIDES, ...CORNERS];
+export const SIDES_AND_CORNERS: readonly (Side | Corner)[] = [
+  ...SIDES,
+  ...CORNERS,
+];
 export type SideOrCorner = (typeof SIDES_AND_CORNERS)[number];
 export function isSideOrCorner(
   sideOrCorner?: unknown,

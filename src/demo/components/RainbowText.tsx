@@ -8,7 +8,10 @@ const COLORS: Color[] = ["red", "yellow", "green", "blue", "magenta"];
 
 type RainboxTextProps = { text: string; class?: string };
 
-export function RainboxText({ text, class: className }: RainboxTextProps): ReactNode {
+export function RainboxText({
+  text,
+  class: className,
+}: RainboxTextProps): ReactNode {
   const lines = text.split("\n");
   const coloredLines = lines.map((line, lineI) => (
     <Box key={lineI}>

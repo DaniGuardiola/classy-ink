@@ -97,7 +97,8 @@ const config = {
   plugins: [
     plugin((api) => {
       // static utilities
-      const processedStaticUtilities: Parameters<typeof api.addUtilities>[0] = {};
+      const processedStaticUtilities: Parameters<typeof api.addUtilities>[0] =
+        {};
       Object.entries(STATIC_UTILITIES).forEach(([className, docs]) => {
         processedStaticUtilities[`.${className}`] = utilityToDocs(docs);
       });

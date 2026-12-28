@@ -39,9 +39,8 @@ function arrayToIdentityObject(array: unknown[]) {
   }, {});
 }
 
-export const DEFAULT_NUMERIC_VALUES: DynamicUtilityValues = arrayToIdentityObject(
-  positiveIntegerRange(128),
-);
+export const DEFAULT_NUMERIC_VALUES: DynamicUtilityValues =
+  arrayToIdentityObject(positiveIntegerRange(128));
 
 export const SMALL_NUMERIC_VALUES: DynamicUtilityValues = arrayToIdentityObject(
   positiveIntegerRange(12),
