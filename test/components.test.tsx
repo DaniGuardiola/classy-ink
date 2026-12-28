@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { type DOMElement, renderToString } from "ink";
+import type { JSX } from "react";
 import { BasicDemo } from "../src/demo/components/BasicDemo.tsx";
 import { BorderDemo } from "../src/demo/components/BorderDemo.tsx";
 import { FlexDemo } from "../src/demo/components/FlexDemo.tsx";
@@ -61,6 +62,11 @@ test("components can't change the cached props", () => {
   renderToString(<Override />);
   expect(render()).toBe(" x");
   expect.assertions(3);
+});
+
+test("Text returns an element, not just any node", () => {
+  const element: JSX.Element = Text({ children: "x" });
+  expect(element.props).toEqual({ children: "x" });
 });
 
 test.each([BasicDemo, FlexDemo, FlexDemo2, TextDemo, BorderDemo])(
