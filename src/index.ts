@@ -1,3 +1,4 @@
-export * from "./components/index.ts";
-export * from "./lib/compile-class.ts";
-export * from "./lib/useClassyInk.ts";
+export { Box, type BoxProps } from "./components/Box.tsx";
+export { Text, type TextProps } from "./components/Text.tsx";
+export { compileClass } from "./lib/compile-class.ts";
+export { useClassyInk } from "./lib/useClassyInk.ts";

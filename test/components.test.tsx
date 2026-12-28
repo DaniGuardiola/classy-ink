@@ -5,7 +5,7 @@ import { BorderDemo } from "../src/demo/components/BorderDemo.tsx";
 import { FlexDemo } from "../src/demo/components/FlexDemo.tsx";
 import { FlexDemo2 } from "../src/demo/components/FlexDemo2.tsx";
 import { TextDemo } from "../src/demo/components/TextDemo.tsx";
-import { Box, Text } from "../src/index.ts";
+import { Box, Text, useClassyInk } from "../src/index.ts";
 
 test("styles boxes and text", () => {
   expect(
@@ -32,6 +32,15 @@ test("passes the ref to Ink", () => {
   const refs: (DOMElement | null)[] = [];
   renderToString(<Box ref={(element) => void refs.push(element)} />);
   expect(refs[0]?.nodeName).toBe("ink-box");
+});
+
+test("compiles a class string only once", () => {
+  function Boxes() {
+    expect(useClassyInk("p-1 flex-col")).toBe(useClassyInk("p-1 flex-col"));
+    return null;
+  }
+  renderToString(<Boxes />);
+  expect.assertions(1);
 });
 
 test.each([BasicDemo, FlexDemo, FlexDemo2, TextDemo, BorderDemo])(

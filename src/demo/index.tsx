@@ -2,7 +2,6 @@
 import { render, useInput } from "ink";
 import { useState } from "react";
 
-import { ClassyInkProvider } from "../components/ClassyInkProvider.tsx";
 import { Box, Text } from "../index.ts"; // "classy-ink"
 import { BasicDemo } from "./components/BasicDemo.tsx";
 import { BorderDemo } from "./components/BorderDemo.tsx";
@@ -93,12 +92,10 @@ function Menu({ onDemoStart }: MenuProps) {
     }
   });
   return (
-    <ClassyInkProvider>
-      <Box class="border-t border-b border-double border-blue">
-        <MenuButton selected={selected === "START"}>Start demo</MenuButton>
-        <MenuButton selected={selected === "QUIT"}>Quit</MenuButton>
-      </Box>
-    </ClassyInkProvider>
+    <Box class="border-t border-b border-double border-blue">
+      <MenuButton selected={selected === "START"}>Start demo</MenuButton>
+      <MenuButton selected={selected === "QUIT"}>Quit</MenuButton>
+    </Box>
   );
 }
 
