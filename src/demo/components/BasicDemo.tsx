@@ -31,9 +31,9 @@ function Column1() {
         </Box>
       </Box>
       <Box class="flex-col">
-        <Text class="italic">ml-[-2]</Text>
+        <Text class="italic">-ml-2</Text>
         <Box class="border">
-          <Box class="border border-red ml-[-2] w-3" />
+          <Box class="border border-red -ml-2 w-3" />
         </Box>
       </Box>
     </Box>

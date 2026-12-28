@@ -17,7 +17,7 @@ function Column1() {
         </Box>
       </Box>
       <Box class="flex-col">
-        <Text class="italic">truncate (or whitespace-wrap)</Text>
+        <Text class="italic">truncate (or whitespace-nowrap)</Text>
         <Box class="border flex-row">
           <Text class="truncate">{LOREM_IPSUM}</Text>
         </Box>
