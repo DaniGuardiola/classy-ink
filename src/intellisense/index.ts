@@ -34,21 +34,32 @@ const HEX_BY_INK_COLOR = new Map(
   ]),
 );
 
-const ZERO_WIDTH_SPACE = "\u200b";
+const invisibleNames = new Map<string, string>();
 
-/** Describes the Ink props of a class as CSS, which is what editors show on hover. */
+/** A property name that can't be seen, and is different for each prop. */
+function invisibleName(prop: string) {
+  const name =
+    invisibleNames.get(prop) ?? "\u200b".repeat(invisibleNames.size + 1);
+  invisibleNames.set(prop, name);
+  return name;
+}
+
+/**
+ * Describes the Ink props of a class as CSS, which is what editors show on
+ * hover. They use the property names to find conflicting classes, and preview
+ * the values that are colors.
+ */
 function toDocs(className: string): Record<string, string> {
   const docs: Record<string, string> = {};
-  Object.entries(compileClass(className)).forEach(([prop, value], index) => {
+  for (const [prop, value] of Object.entries(compileClass(className))) {
+    if (value === false) continue; // `border-t` leaves the other sides as they are
     const comment = `/* ${prop}: ${JSON.stringify(value)} */`;
     const color =
       typeof value === "string" &&
       (value.startsWith("#") ? value : HEX_BY_INK_COLOR.get(value));
-    // A real color property gets a color preview. Anything else needs an
-    // invisible property name: with an empty one, editors show nothing.
-    if (color) docs.color = `${color} ${comment}`;
-    else docs[ZERO_WIDTH_SPACE.repeat(index + 1)] = comment;
-  });
+    if (color) docs[prop] = `${color} ${comment}`;
+    else docs[invisibleName(prop)] = comment;
+  }
   return docs;
 }
 
