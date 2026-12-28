@@ -13,6 +13,13 @@ import {
   type UtilityTransformers,
 } from "../shared.ts";
 
+function rejectPercentage(property: string, value: string) {
+  return (
+    percentageFallback(property, value) &&
+    `Ink only supports numbers for ${property}, not percentages`
+  );
+}
+
 export const BASE_TRANSFORMER_MAP: UtilityTransformers = {
   // display
   hidden: { display: "none" },
@@ -42,7 +49,7 @@ export const BASE_TRANSFORMER_MAP: UtilityTransformers = {
     const [dimention, dimentionValue] = parseFragment(value);
     if (isSizeDimention(dimention))
       return numericTransformer(`min${SIZE_DIMENTIONS_MAP[dimention]}`, {
-        fallbackFn: percentageFallback,
+        fallbackFn: dimention === "w" ? rejectPercentage : percentageFallback,
       })(dimentionValue, currentProps);
     return false;
   },

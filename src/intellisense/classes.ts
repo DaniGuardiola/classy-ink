@@ -83,7 +83,7 @@ export const DYNAMIC_CLASSES: Readonly<Record<string, readonly string[]>> = {
   "gap-y": NUMBERS,
   w: NUMBERS_AND_FRACTIONS,
   h: NUMBERS_AND_FRACTIONS,
-  "min-w": NUMBERS_AND_FRACTIONS,
+  "min-w": NUMBERS,
   "min-h": NUMBERS_AND_FRACTIONS,
   basis: NUMBERS_AND_FRACTIONS,
   grow: SMALL_NUMBERS,

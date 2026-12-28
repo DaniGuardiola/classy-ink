@@ -17,10 +17,12 @@ export type Props = Mutable<BoxProps & TextProps>;
 
 export type UtilityData = readonly [head: string, rest: string | undefined];
 
+/** The Ink props, or `false` or a string with the reason if the value is invalid. */
+export type UtilityResult = Props | string | false;
 export type UtilityTransformer = (
   value: string | undefined,
   currentProps: Props,
-) => Props | false;
+) => UtilityResult;
 export type UtilityTransformers = Record<string, UtilityTransformer | Props>;
 
 // parsing
@@ -122,7 +124,7 @@ export type NumericTransformerOptions = NumericValueOptions & {
     property: string,
     value: string,
     currentProps: Props,
-  ) => Props | false;
+  ) => UtilityResult;
 };
 
 export function numericTransformer(

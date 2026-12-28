@@ -100,11 +100,21 @@ test.each([
   expect(render(reversed)).toBe(render(className));
 });
 
+test.each(["min-w-1/2", "min-w-full", "min-w-[50%]"])(
+  "explains why %s is invalid",
+  (className) => {
+    expect(() => compileClass(className)).toThrow(
+      `Invalid class "${className}" in "${className}": Ink only supports numbers for minWidth, not percentages`,
+    );
+  },
+);
+
 test.each([
   "foo",
   "Foo",
   "w-",
   "w-foo",
+  "min-w-foo",
   "w-foo[3]",
   "italic-foo",
   "border-1",

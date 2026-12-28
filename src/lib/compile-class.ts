@@ -26,10 +26,12 @@ export function compileClass(className: string): Props {
     .toSorted((a, b) => Number(isAxisBorder(b)) - Number(isAxisBorder(a)));
   for (const utility of utilities) {
     const utilityProps = utilityToInkProps(utility, props);
-    if (!utilityProps)
+    if (!utilityProps || typeof utilityProps === "string") {
+      const reason = utilityProps ? `: ${utilityProps}` : "";
       throw new Error(
-        `Invalid class "${utility}" in ${JSON.stringify(className)}`,
+        `Invalid class "${utility}" in ${JSON.stringify(className)}${reason}`,
       );
+    }
     Object.assign(props, utilityProps);
   }
   return props;
