@@ -85,7 +85,7 @@ export const DYNAMIC_CLASSES: Readonly<Record<string, readonly string[]>> = {
   h: NUMBERS_AND_FRACTIONS,
   "min-w": NUMBERS_AND_FRACTIONS,
   "min-h": NUMBERS_AND_FRACTIONS,
-  basis: NUMBERS,
+  basis: NUMBERS_AND_FRACTIONS,
   grow: SMALL_NUMBERS,
   shrink: SMALL_NUMBERS,
 };

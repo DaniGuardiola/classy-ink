@@ -59,6 +59,12 @@ test("supports negative margins", () => {
   });
 });
 
+test("supports percentages in basis", () => {
+  expect(compileClass("basis-1/2")).toEqual({ flexBasis: "50%" });
+  expect(compileClass("basis-full")).toEqual({ flexBasis: "100%" });
+  expect(compileClass("basis-[33.3%]")).toEqual({ flexBasis: "33.3%" });
+});
+
 test.each<[string, ReturnType<typeof compileClass>]>([
   ["text-red text-blue", { color: "blue" }],
   ["text-blue text-red", { color: "red" }],

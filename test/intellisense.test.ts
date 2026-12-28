@@ -35,6 +35,7 @@ test.each([
   ["text-red-bright", 'color: #ef2929 /* color: "redBright" */'],
   ["grow", "/* flexGrow: 1 */"],
   ["w-1/2", '/* width: "50%" */'],
+  ["basis-full", '/* flexBasis: "100%" */'],
   ["min-w-5", "/* minWidth: 5 */"],
   ["-ml-1", "/* marginLeft: -1 */"],
   ["gap-x-[200]", "/* columnGap: 200 */"],

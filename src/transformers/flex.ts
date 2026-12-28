@@ -12,6 +12,7 @@ import {
 import {
   numericTransformer,
   parseFragment,
+  percentageFallback,
   type UtilityTransformers,
 } from "../shared.ts";
 
@@ -33,7 +34,7 @@ export const FLEX_TRANSFORMER_MAP: UtilityTransformers = {
   // behavior
   grow: numericTransformer("flexGrow", { defaultValue: 1 }),
   shrink: numericTransformer("flexShrink", { defaultValue: 1 }),
-  basis: numericTransformer("flexBasis"),
+  basis: numericTransformer("flexBasis", { fallbackFn: percentageFallback }),
 
   // alignment
   items: (value) => {
