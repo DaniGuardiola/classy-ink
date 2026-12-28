@@ -1,31 +1,13 @@
 import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin.js";
 
-import { type Color, isColor } from "../data/index.ts";
-import { BASE_UTILITIES } from "./base.ts";
-import { BORDER_UTILITIES } from "./border.ts";
-import { FLEX_UTILITIES } from "./flex.ts";
-import {
-  type DynamicUtilities,
-  type DynamicUtility,
-  INVALID_UTILITY,
-  type StaticUtilities,
-  type StaticUtility,
-  type Utilities,
-} from "./shared.ts";
-import { TEXT_UTILITIES } from "./text.ts";
+import { COLORS } from "../data/index.ts";
+import { compileClass } from "../lib/compile-class.ts";
+import { kebabCaseToCamelCase } from "../shared.ts";
+import { DYNAMIC_CLASSES, STATIC_CLASSES } from "./classes.ts";
 
-const UTILITIES: Utilities = {
-  ...BASE_UTILITIES,
-  ...BORDER_UTILITIES,
-  ...FLEX_UTILITIES,
-  ...TEXT_UTILITIES,
-};
-
-const ZERO_WIDTH_SPACE = "\u200b";
-const COLOR_PREFIX = "$color$:";
 // based on https://github.com/mbadolato/iTerm2-Color-Schemes/blob/master/windowsterminal/Ubuntu.json
-const COLOR_MAP: Record<Color, string> = {
+const COLOR_MAP: Record<(typeof COLORS)[number], string> = {
   black: "#2e3436",
   red: "#cc0000",
   green: "#4e9a06",
@@ -45,73 +27,55 @@ const COLOR_MAP: Record<Color, string> = {
   "cyan-bright": "#34e2e2",
   "white-bright": "#eeeeec",
 };
+const HEX_BY_INK_COLOR = new Map(
+  COLORS.map((color) => [
+    kebabCaseToCamelCase(color) as string,
+    COLOR_MAP[color],
+  ]),
+);
 
-function utilityToDocs(docs: StaticUtility) {
-  const result: Record<string, string> = {};
-  let lastColor: string | undefined;
-  (Array.isArray(docs) ? docs : [docs]).forEach((value, index) => {
-    const key =
-      value === INVALID_UTILITY
-        ? // empty space key makes the utility not show anything on
-          // hover - we exploit that to hide invalid utilities
-          ""
-        : // hack that makes utilities work with intellisense,
-          // empty space breaks it - another nice side effect is
-          // that successive props will be displayed with the same
-          // indentation
-          ZERO_WIDTH_SPACE.repeat(index + 1);
-    if (value.startsWith(COLOR_PREFIX)) {
-      lastColor = value.slice(COLOR_PREFIX.length);
-    } else {
-      if (lastColor) {
-        if (!isColor(lastColor)) throw new Error(`Invalid color: ${lastColor}`);
-        result.color = `${COLOR_MAP[lastColor]} /* ${value} */`;
-      } else result[key] = `/* ${value} */`;
-    }
+const ZERO_WIDTH_SPACE = "\u200b";
+
+/** Describes the Ink props of a class as CSS, which is what editors show on hover. */
+function toDocs(className: string): Record<string, string> {
+  const docs: Record<string, string> = {};
+  Object.entries(compileClass(className)).forEach(([prop, value], index) => {
+    const comment = `/* ${prop}: ${JSON.stringify(value)} */`;
+    const color = typeof value === "string" && HEX_BY_INK_COLOR.get(value);
+    // A real color property gets a color preview. Anything else needs an
+    // invisible property name: with an empty one, editors show nothing.
+    if (color) docs.color = `${color} ${comment}`;
+    else docs[ZERO_WIDTH_SPACE.repeat(index + 1)] = comment;
   });
-  return result;
-}
-const STATIC_UTILITIES: StaticUtilities = {};
-const DYNAMIC_UTILITIES: DynamicUtilities = {};
-
-function isDynamicUtility(
-  utility: StaticUtility | DynamicUtility,
-): utility is DynamicUtility {
-  return Array.isArray(utility) && typeof utility[0] === "function";
-}
-
-Object.entries(UTILITIES).forEach(([key, value]) => {
-  if (isDynamicUtility(value)) DYNAMIC_UTILITIES[key] = value;
-  else STATIC_UTILITIES[key] = value;
-});
-
-function wrapDynamicUtility([fn, values]: DynamicUtility) {
-  return [
-    (value: string | number) => utilityToDocs(fn(value)),
-    values,
-  ] as const;
+  return docs;
 }
 
 const config = {
   content: [],
   plugins: [
     plugin((api) => {
-      // static utilities
-      const processedStaticUtilities: Parameters<typeof api.addUtilities>[0] =
-        {};
-      Object.entries(STATIC_UTILITIES).forEach(([className, docs]) => {
-        processedStaticUtilities[`.${className}`] = utilityToDocs(docs);
-      });
-      api.addUtilities(processedStaticUtilities);
-
-      // dynamic utilities
-      Object.entries(DYNAMIC_UTILITIES).forEach(([className, utility]) => {
-        const [fn, values] = wrapDynamicUtility(utility);
+      api.addUtilities(
+        Object.fromEntries(
+          STATIC_CLASSES.map((className) => [
+            `.${className}`,
+            toDocs(className),
+          ]),
+        ),
+      );
+      for (const [name, values] of Object.entries(DYNAMIC_CLASSES)) {
         api.matchUtilities(
-          { [className]: fn },
-          values ? { values } : undefined,
+          {
+            [name]: (value) => {
+              try {
+                return toDocs(`${name}-[${value}]`);
+              } catch {
+                return { "": "invalid" }; // hides it
+              }
+            },
+          },
+          { values: Object.fromEntries(values.map((value) => [value, value])) },
         );
-      });
+      }
     }),
   ],
   corePlugins: [], // only Tailwind 3 has this
