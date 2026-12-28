@@ -82,7 +82,7 @@ export function parseFractionalValue(value: string): string | false {
   return withMaxDecimalPlaces((num / den) * 100, 6);
 }
 
-const PERCENTAGE_VALUE_REGEXP = /^(?<value>\d{1,6})%$/;
+const PERCENTAGE_VALUE_REGEXP = /^(?<value>\d{1,6}(?:\.\d+)?)%$/;
 export function parsePercentageValue(value: string): string | false {
   const match = value.match(PERCENTAGE_VALUE_REGEXP);
   if (!match || !match.groups) return false;

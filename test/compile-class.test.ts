@@ -17,3 +17,13 @@ test("accepts any whitespace between classes", () => {
     gap: 1,
   });
 });
+
+test.each([
+  ["w-[33.3%]", "33.3%"],
+  ["w-[39.655172%]", "39.655172%"],
+  ["w-23/58", "39.655172%"],
+  ["w-[50%]", "50%"],
+  ["w-full", "100%"],
+])("accepts the percentage in %s", (className, width) => {
+  expect(compileClass(className)).toEqual({ width });
+});
