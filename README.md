@@ -177,7 +177,7 @@ import { tailwindConfig } from "classy-ink/intellisense";
 export default tailwindConfig;
 ```
 
-With Tailwind 3, that's it. With Tailwind 4, the extension looks for a CSS file, so create `tailwind.css` next to it:
+With Tailwind 3 (3.3 or later), that's it. With Tailwind 4, the extension looks for a CSS file, so create `tailwind.css` next to it:
 
 ```css
 @config "./tailwind.config.js";

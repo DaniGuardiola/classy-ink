@@ -18,3 +18,10 @@ npm install --no-audit --no-fund ./package.tgz
 node -e "import('$npm_package_name')"
 npm install --no-audit --no-fund tailwindcss # optional, only for the editor config
 node -e "import('$npm_package_name/intellisense')"
+
+# Try the config and its types with the oldest Tailwind that is supported.
+range=$(node -p "require('$npm_package_name/package.json').peerDependencies.tailwindcss")
+npm install --no-audit --no-fund "tailwindcss@${range#>=}"
+echo "export { tailwindConfig as default } from '$npm_package_name/intellisense';" > tailwind.config.mjs
+node -e "require('tailwindcss/loadConfig')('$dir/tailwind.config.mjs')"
+tsc --noEmit --strict --module nodenext "node_modules/$npm_package_name/dist/intellisense/index.d.ts"
