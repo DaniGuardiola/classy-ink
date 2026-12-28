@@ -9,7 +9,7 @@ export function useClassyInk(className?: string): Readonly<Props> {
 
   let props = cache.get(className);
   if (!props) {
-    props = compileClass(className);
+    props = Object.freeze(compileClass(className));
     // Classes with changing values, like `w-${width}`, would grow it forever.
     if (cache.size === MAX_CACHE_SIZE) cache.clear();
     cache.set(className, props);

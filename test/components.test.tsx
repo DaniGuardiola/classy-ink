@@ -43,6 +43,26 @@ test("compiles a class string only once", () => {
   expect.assertions(1);
 });
 
+test("components can't change the cached props", () => {
+  function render() {
+    return renderToString(
+      <Box class="px-1">
+        <Text>x</Text>
+      </Box>,
+    );
+  }
+  function Override() {
+    const props = useClassyInk("px-1");
+    // @ts-expect-error: the props are read-only
+    expect(() => (props.paddingX = 5)).toThrow(TypeError);
+    return <Box {...props} paddingX={5} />;
+  }
+  expect(render()).toBe(" x");
+  renderToString(<Override />);
+  expect(render()).toBe(" x");
+  expect.assertions(3);
+});
+
 test.each([BasicDemo, FlexDemo, FlexDemo2, TextDemo, BorderDemo])(
   "renders the demo page %p",
   (Page) => {

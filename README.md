@@ -200,7 +200,7 @@ function Card({ class: className, ...props }: BoxProps & { class?: string }) {
 }
 ```
 
-It remembers the classes it has already compiled. `compileClass` does the same without the cache, and works outside of React.
+It remembers the classes it has already compiled, so the props it returns are frozen. To change one, make a copy: `{ ...useClassyInk(className), paddingX: 5 }`. `compileClass` returns new props every time, and works outside of React.
 
 ## Contributing
 
