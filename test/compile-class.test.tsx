@@ -59,6 +59,24 @@ test("supports negative margins", () => {
   });
 });
 
+test.each<[string, ReturnType<typeof compileClass>]>([
+  ["static", { position: "static" }],
+  ["max-w-20", { maxWidth: 20 }],
+  ["max-h-5", { maxHeight: 5 }],
+  ["max-h-1/2", { maxHeight: "50%" }],
+  ["justify-evenly", { justifyContent: "space-evenly" }],
+  ["items-baseline", { alignItems: "baseline" }],
+  ["self-stretch", { alignSelf: "stretch" }],
+  ["self-baseline", { alignSelf: "baseline" }],
+  ["truncate-end", { wrap: "truncate-end" }],
+  ["text-[#f00]", { color: "#f00" }],
+  ["bg-[#FF8800]", { backgroundColor: "#FF8800" }],
+  ["border-[#f00]", { borderColor: "#f00" }],
+  ["border-y-[#f00]", { borderTopColor: "#f00", borderBottomColor: "#f00" }],
+])("supports %s", (className, props) => {
+  expect(compileClass(className)).toEqual(props);
+});
+
 test("supports percentages in basis", () => {
   expect(compileClass("basis-1/2")).toEqual({ flexBasis: "50%" });
   expect(compileClass("basis-full")).toEqual({ flexBasis: "100%" });
@@ -100,14 +118,16 @@ test.each([
   expect(render(reversed)).toBe(render(className));
 });
 
-test.each(["min-w-1/2", "min-w-full", "min-w-[50%]"])(
-  "explains why %s is invalid",
-  (className) => {
-    expect(() => compileClass(className)).toThrow(
-      `Invalid class "${className}" in "${className}": Ink only supports numbers for minWidth, not percentages`,
-    );
-  },
-);
+test.each([
+  ["min-w-1/2", "minWidth"],
+  ["min-w-full", "minWidth"],
+  ["min-w-[50%]", "minWidth"],
+  ["max-w-1/2", "maxWidth"],
+])("explains why %s is invalid", (className, prop) => {
+  expect(() => compileClass(className)).toThrow(
+    `Invalid class "${className}" in "${className}": Ink only supports numbers for ${prop}, not percentages`,
+  );
+});
 
 test.each([
   "foo",
@@ -126,6 +146,8 @@ test.each([
   "-p-1",
   "overflow-x",
   "overflow-x-foo",
+  "text-[#ff]",
+  "text-[red]",
   "constructor",
   "toString",
   "valueOf",

@@ -38,6 +38,7 @@ test.each([
   ["basis-full", '/* flexBasis: "100%" */'],
   ["min-w-5", "/* minWidth: 5 */"],
   ["-ml-1", "/* marginLeft: -1 */"],
+  ["border-t-[#f00]", 'color: #f00 /* borderTopColor: "#f00" */'],
   ["gap-x-[200]", "/* columnGap: 200 */"],
 ])("shows the Ink props of %s", async (className, docs) => {
   expect(await hover(className)).toContain(docs);

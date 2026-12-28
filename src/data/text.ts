@@ -1,5 +1,5 @@
 // truncate
-export const TEXT_TRUNCATE_VALUES = ["start", "middle"] as const;
+export const TEXT_TRUNCATE_VALUES = ["start", "middle", "end"] as const;
 export type TextTruncateValue = (typeof TEXT_TRUNCATE_VALUES)[number];
 export function isTextTruncateValue(
   value?: unknown,

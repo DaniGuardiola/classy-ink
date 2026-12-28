@@ -1,11 +1,7 @@
-import {
-  BORDER_SIDES,
-  isBorderSide,
-  isBoxStyle,
-  isColor,
-} from "../data/index.ts";
+import { BORDER_SIDES, isBorderSide, isBoxStyle } from "../data/index.ts";
 import {
   kebabCaseToCamelCase,
+  parseColor,
   parseFragment,
   type Props,
   type UtilityTransformers,
@@ -24,14 +20,15 @@ function showSides(sides: readonly Side[], currentProps: Props): Props {
 
 function colorSides(
   sides: readonly (Side | "")[],
-  color: string | undefined,
+  value: string,
 ): Props | false {
+  const color = parseColor(value);
+  if (!color && value !== "dim") return false;
+
   const props: Props = {};
   for (const side of sides) {
-    if (color === "dim") props[`border${side}DimColor`] = true;
-    else if (isColor(color))
-      props[`border${side}Color`] = kebabCaseToCamelCase(color);
-    else return false;
+    if (color) props[`border${side}Color`] = color;
+    else props[`border${side}DimColor`] = true;
   }
   return props;
 }

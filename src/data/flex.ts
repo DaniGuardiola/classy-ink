@@ -4,6 +4,7 @@ export const ALIGN_ITEMS_VALUES = [
   "center",
   "end",
   "stretch",
+  "baseline",
 ] as const;
 export type AlignItemsValue = (typeof ALIGN_ITEMS_VALUES)[number];
 export function isAlignItemsValue(value?: unknown): value is AlignItemsValue {
@@ -14,10 +15,18 @@ export const ALIGN_ITEMS_MAP = {
   center: "center",
   end: "flex-end",
   stretch: "stretch",
+  baseline: "baseline",
 } as const;
 
 // align self
-export const ALIGN_SELF_VALUES = ["start", "center", "end", "auto"] as const;
+export const ALIGN_SELF_VALUES = [
+  "start",
+  "center",
+  "end",
+  "auto",
+  "stretch",
+  "baseline",
+] as const;
 export type AlignSelfValue = (typeof ALIGN_SELF_VALUES)[number];
 export function isAlignSelfValue(value?: unknown): value is AlignSelfValue {
   return (ALIGN_SELF_VALUES as readonly unknown[]).includes(value);
@@ -27,6 +36,8 @@ export const ALIGN_SELF_MAP = {
   center: "center",
   end: "flex-end",
   auto: "auto",
+  stretch: "stretch",
+  baseline: "baseline",
 } as const;
 
 // justify content
@@ -35,6 +46,7 @@ export const JUSTIFY_CONTENT_VALUES = [
   "end",
   "between",
   "around",
+  "evenly",
   "center",
 ] as const;
 export type JustifyContentValue = (typeof JUSTIFY_CONTENT_VALUES)[number];
@@ -48,6 +60,7 @@ export const JUSTIFY_CONTENT_MAP = {
   end: "flex-end",
   between: "space-between",
   around: "space-around",
+  evenly: "space-evenly",
   center: "center",
 } as const;
 

@@ -41,7 +41,9 @@ function toDocs(className: string): Record<string, string> {
   const docs: Record<string, string> = {};
   Object.entries(compileClass(className)).forEach(([prop, value], index) => {
     const comment = `/* ${prop}: ${JSON.stringify(value)} */`;
-    const color = typeof value === "string" && HEX_BY_INK_COLOR.get(value);
+    const color =
+      typeof value === "string" &&
+      (value.startsWith("#") ? value : HEX_BY_INK_COLOR.get(value));
     // A real color property gets a color preview. Anything else needs an
     // invisible property name: with an empty one, editors show nothing.
     if (color) docs.color = `${color} ${comment}`;

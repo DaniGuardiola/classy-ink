@@ -1,6 +1,7 @@
 import type { BoxProps, TextProps } from "ink";
 
 import {
+  isColor,
   SPATIAL_VALUES,
   SPATIAL_VALUES_MAP,
   type SpatialValueOutput,
@@ -94,6 +95,16 @@ export function kebabCaseToCamelCase<S extends string>(
   return s.replace(/-([a-z])/g, (_, letter: string) =>
     letter.toUpperCase(),
   ) as KebabCaseToCamelCase<S>;
+}
+
+const HEX_COLOR_REGEXP = /^#(?:[\da-f]{3}){1,2}$/i;
+export function parseColor(value: string | undefined): string | false {
+  if (!value) return false;
+  if (isColor(value)) return kebabCaseToCamelCase(value);
+  const arbitraryValue = parseArbitraryValue(value);
+  return (
+    arbitraryValue && HEX_COLOR_REGEXP.test(arbitraryValue) && arbitraryValue
+  );
 }
 
 const DEFAULT_MAX_NUMERIC_VALUE = 99999;

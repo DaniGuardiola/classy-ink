@@ -17,22 +17,22 @@ function suffix(name: string, values: readonly string[]): string[] {
   return values.map((value) => `${name}-${value}`);
 }
 
+const BORDERS = ["border", ...suffix("border", Object.keys(BORDER_SIDES))];
+
 /** Classes that take no value, or only a value from a fixed list. */
 export const STATIC_CLASSES: readonly string[] = [
   "flex",
   "hidden",
   "absolute",
   "relative",
+  "static",
   ...["overflow", "overflow-x", "overflow-y"].flatMap((name) =>
     suffix(name, OVERFLOW_VALUES),
   ),
 
-  "border",
+  ...BORDERS,
   ...suffix("border", BOX_STYLES),
-  ...suffix("border", Object.keys(BORDER_SIDES)),
-  ...["border", ...suffix("border", Object.keys(BORDER_SIDES))].flatMap(
-    (name) => suffix(name, [...COLORS, "dim"]),
-  ),
+  ...BORDERS.flatMap((name) => suffix(name, [...COLORS, "dim"])),
 
   ...suffix("flex", FLEX_DIRECTION_VALUES),
   ...suffix("flex", FLEX_WRAP_VALUES),
@@ -85,7 +85,10 @@ export const DYNAMIC_CLASSES: Readonly<Record<string, readonly string[]>> = {
   h: NUMBERS_AND_FRACTIONS,
   "min-w": NUMBERS,
   "min-h": NUMBERS_AND_FRACTIONS,
+  "max-w": NUMBERS,
+  "max-h": NUMBERS_AND_FRACTIONS,
   basis: NUMBERS_AND_FRACTIONS,
   grow: SMALL_NUMBERS,
   shrink: SMALL_NUMBERS,
+  ...Object.fromEntries([...BORDERS, "text", "bg"].map((name) => [name, []])), // hex colors
 };
