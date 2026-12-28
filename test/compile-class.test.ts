@@ -30,11 +30,21 @@ test.each([
 
 test.each([
   "foo",
+  "Foo",
+  "w-",
   "w-foo",
   "w-foo[3]",
-  "overflow-x-foo",
+  "italic-foo",
+  "border-1",
+  "border-t-foo",
+  "gap-x",
   "overflow-x",
-  "border-foo",
-])("rejects %s", (className) => {
-  expect(() => compileClass(className)).toThrow();
+  "overflow-x-foo",
+  "constructor",
+  "toString",
+  "valueOf",
+])("says which class is invalid: %s", (className) => {
+  expect(() => compileClass(`flex ${className}\np-1`)).toThrow(
+    `Invalid class "${className}" in "flex ${className}\\np-1"`,
+  );
 });

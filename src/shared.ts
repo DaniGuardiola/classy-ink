@@ -21,31 +21,15 @@ export type UtilityTransformer = (
   value: string | undefined,
   currentProps: Props,
 ) => Props | false;
-export type UtilityTransformerMap = Record<string, UtilityTransformer | Props>;
+export type UtilityTransformers = Record<string, UtilityTransformer | Props>;
 
 // parsing
 // -------
 
-const HEAD_REGEXP = "(?<head>[a-z]+)";
-const REST_REGEXP = "(-(?<rest>.+?))?";
-const FRAGMENT_REGEXP = new RegExp(`^${HEAD_REGEXP}${REST_REGEXP}$`);
-
-export function isFragment(fragment: unknown): boolean {
-  if (typeof fragment !== "string") return false;
-  const match = fragment.match(FRAGMENT_REGEXP);
-  if (!match || !match.groups) return false;
-  const { head } = match.groups;
-  if (!head) return false;
-  return true;
-}
-
+/** Splits `gap-x-2` into `gap` and `x-2`. */
 export function parseFragment(fragment: string): UtilityData {
-  const match = fragment.match(FRAGMENT_REGEXP);
-  if (!match || !match.groups)
-    throw new Error(`Error parsing fragment: ${fragment}`);
-  const { head, rest } = match.groups;
-  if (!head) throw new Error(`Error parsing fragment: ${fragment}`);
-  return [head, rest] as const;
+  const [, head, rest] = fragment.match(/^([a-z]+)-(.+)$/) ?? [];
+  return head ? [head, rest] : [fragment, undefined];
 }
 
 const ARBITRARY_VALUE_REGEXP = /^\[(?<value>.*)\]$/;
@@ -195,8 +179,8 @@ export function percentageFallback(
 export function spatialTransformers(
   utility: string,
   createTransformer: (spatialValue?: SpatialValueOutput) => UtilityTransformer,
-): UtilityTransformerMap {
-  const transformers: UtilityTransformerMap = {
+): UtilityTransformers {
+  const transformers: UtilityTransformers = {
     [utility]: createTransformer(),
   };
   SPATIAL_VALUES.forEach((spatialValue) => {

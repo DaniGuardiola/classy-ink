@@ -4,9 +4,9 @@ import {
   isTextWhitespaceValue,
   TEXT_WHITESPACE_MAP,
 } from "../data/index.ts";
-import { kebabCaseToCamelCase, type UtilityTransformerMap } from "../shared.ts";
+import { kebabCaseToCamelCase, type UtilityTransformers } from "../shared.ts";
 
-export const TEXT_TRANSFORMER_MAP: UtilityTransformerMap = {
+export const TEXT_TRANSFORMER_MAP: UtilityTransformers = {
   // wrapping
   whitespace: (value) => {
     if (isTextWhitespaceValue(value))

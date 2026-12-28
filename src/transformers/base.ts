@@ -6,15 +6,14 @@ import {
   SIZE_DIMENTIONS_MAP,
 } from "../data/index.ts";
 import {
-  isFragment,
   numericTransformer,
   parseFragment,
   percentageFallback,
   spatialTransformers,
-  type UtilityTransformerMap,
+  type UtilityTransformers,
 } from "../shared.ts";
 
-export const BASE_TRANSFORMER_MAP: UtilityTransformerMap = {
+export const BASE_TRANSFORMER_MAP: UtilityTransformers = {
   // display
   hidden: { display: "none" },
 
@@ -48,13 +47,12 @@ export const BASE_TRANSFORMER_MAP: UtilityTransformerMap = {
   // overflow
   overflow: (value) => {
     if (isOverflowValue(value)) return { overflow: value };
-    if (value && isFragment(value)) {
-      const [dimention, dimentionValue] = parseFragment(value);
-      if (isOverflowDimention(dimention) && isOverflowValue(dimentionValue))
-        return {
-          [`overflow${OVERFLOW_DIMENTIONS_MAP[dimention]}`]: dimentionValue,
-        };
-    }
+    if (!value) return false;
+    const [dimention, dimentionValue] = parseFragment(value);
+    if (isOverflowDimention(dimention) && isOverflowValue(dimentionValue))
+      return {
+        [`overflow${OVERFLOW_DIMENTIONS_MAP[dimention]}`]: dimentionValue,
+      };
     return false;
   },
 };

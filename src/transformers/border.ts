@@ -10,7 +10,7 @@ import {
   kebabCaseToCamelCase,
   parseFragment,
   type Props,
-  type UtilityTransformerMap,
+  type UtilityTransformers,
 } from "../shared.ts";
 
 function enableBorderSide(side: OutputSide, currentProps: Props) {
@@ -25,7 +25,7 @@ function enableBorderSide(side: OutputSide, currentProps: Props) {
   return props;
 }
 
-export const BORDER_TRANSFORMER_MAP: UtilityTransformerMap = {
+export const BORDER_TRANSFORMER_MAP: UtilityTransformers = {
   border: (value, currentProps) => {
     // border
     if (!value)
