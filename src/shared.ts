@@ -115,17 +115,14 @@ type NumericValueOptions = {
 };
 
 function isValidNumericValue(
-  value: number,
+  value: string,
   {
     maxValue = DEFAULT_MAX_NUMERIC_VALUE,
     allowNegative = false,
   }: NumericValueOptions = {},
 ) {
-  return (
-    Number.isSafeInteger(value) &&
-    (allowNegative || value >= 0) &&
-    value <= maxValue
-  );
+  const integer = allowNegative ? /^-?\d+$/ : /^\d+$/;
+  return integer.test(value) && Math.abs(Number(value)) <= maxValue;
 }
 
 export type NumericTransformerOptions = NumericValueOptions & {
@@ -154,26 +151,11 @@ export function numericTransformer(
       return { [property]: defaultValue };
     }
 
-    function isValid(number: number) {
-      return isValidNumericValue(number, { maxValue, allowNegative });
-    }
+    const rawValue = parseArbitraryValue(value) || value;
+    if (!isValidNumericValue(rawValue, { maxValue, allowNegative }))
+      return fallbackFn?.(property, rawValue, currentProps) ?? false;
 
-    let numericValue = Number(value);
-    if (!isValid(numericValue)) {
-      const arbitraryValue = parseArbitraryValue(value);
-      // try parsing arbitrary value syntax
-      numericValue = Number(arbitraryValue);
-      if (arbitraryValue === false || !isValid(numericValue)) {
-        if (fallbackFn)
-          return fallbackFn(
-            property,
-            arbitraryValue === false ? value : arbitraryValue,
-            currentProps,
-          );
-        return false;
-      }
-    }
-
+    const numericValue = Number(rawValue);
     return { [property]: negate ? 0 - numericValue : numericValue };
   };
 }

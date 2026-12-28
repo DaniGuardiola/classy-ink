@@ -51,7 +51,7 @@ export const BASE_TRANSFORMER_MAP: UtilityTransformers = {
 
   // padding
   ...spatialTransformers("p", (spatialValue) =>
-    numericTransformer(`padding${spatialValue ?? ""}`, { allowNegative: true }),
+    numericTransformer(`padding${spatialValue ?? ""}`),
   ),
 
   // size

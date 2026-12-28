@@ -59,6 +59,14 @@ test("supports negative margins", () => {
   });
 });
 
+test("accepts whole numbers up to 99999", () => {
+  expect(compileClass("w-99999 m-[-99999] -mt-99999")).toEqual({
+    width: 99999,
+    margin: -99999,
+    marginTop: -99999,
+  });
+});
+
 test.each<[string, ReturnType<typeof compileClass>]>([
   ["static", { position: "static" }],
   ["max-w-20", { maxWidth: 20 }],
@@ -144,6 +152,15 @@ test.each([
   "-ml",
   "-ml-[-1]",
   "-p-1",
+  "p--1",
+  "p-[-1]",
+  "m-100000",
+  "-m-100000",
+  "m-[-100000]",
+  "w-0x20",
+  "w-1e1",
+  "w-[1.0]",
+  "-m-1e-999",
   "overflow-x",
   "overflow-x-foo",
   "text-[#ff]",
