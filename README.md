@@ -183,7 +183,7 @@ With Tailwind 3 (3.3 or later), that's it. With Tailwind 4, the extension looks 
 @config "./tailwind.config.js";
 ```
 
-Tailwind 4 has no way to turn off its own classes, so some that Classy Ink doesn't have, like `grid`, are suggested too. Don't add `@import "tailwindcss"`: it brings in thousands more.
+Tailwind 4 shows the Ink props from 4.1.18 on. It has no way to turn off its own classes, so some that Classy Ink doesn't have, like `grid`, are suggested too. Don't add `@import "tailwindcss"`: it brings in thousands more.
 
 To sort classes, use the [Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss). With Tailwind 4, set its `tailwindStylesheet` option to `"./tailwind.css"`. If a string has two classes for the same thing, sorting can change which one wins, so keep only one.
 
@@ -192,10 +192,10 @@ To sort classes, use the [Prettier plugin](https://github.com/tailwindlabs/prett
 `useClassyInk` turns a class string into Ink props, so your own components can take classes too:
 
 ```tsx
-import { useClassyInk } from "classy-ink";
-import { Box, type BoxProps } from "ink";
+import { type BoxProps, useClassyInk } from "classy-ink";
+import { Box } from "ink";
 
-function Card({ class: className, ...props }: BoxProps & { class?: string }) {
+function Card({ class: className, ...props }: BoxProps) {
   return <Box borderStyle="round" {...useClassyInk(className)} {...props} />;
 }
 ```

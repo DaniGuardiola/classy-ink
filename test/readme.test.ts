@@ -74,5 +74,6 @@ test("only uses classes and imports that exist in the examples", () => {
   const imports = [...readme.matchAll(/import \{([^}]+)\} from "classy-ink"/g)];
   for (const [, names = ""] of imports)
     for (const name of names.split(","))
-      expect(classyInk).toHaveProperty(name.trim());
+      if (!name.includes("type "))
+        expect(classyInk).toHaveProperty(name.trim());
 });
