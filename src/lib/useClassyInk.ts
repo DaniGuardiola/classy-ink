@@ -1,17 +1,18 @@
-import { useMemo } from "react";
+import type { Props } from "../shared.ts";
+import { compileClass } from "./compile-class.ts";
 
-import { useClassyInkContext } from "../components/context.js";
-import { compileClass } from "../index.js";
-import { type Props } from "../shared.js";
+const MAX_CACHE_SIZE = 500;
+const cache = new Map<string, Readonly<Props>>();
 
-export function useClassyInk(className?: string): Props {
-  const { cache } = useClassyInkContext();
-  return useMemo(() => {
-    if (!className) return {};
-    const cacheResult = cache?.get(className);
-    if (cacheResult) return cacheResult;
-    const result = compileClass(className);
-    cache?.set(className, result);
-    return result;
-  }, [cache, className]);
+export function useClassyInk(className?: string): Readonly<Props> {
+  if (!className) return {};
+
+  let props = cache.get(className);
+  if (!props) {
+    props = Object.freeze(compileClass(className));
+    // Classes with changing values, like `w-${width}`, would grow it forever.
+    if (cache.size === MAX_CACHE_SIZE) cache.clear();
+    cache.set(className, props);
+  }
+  return props;
 }

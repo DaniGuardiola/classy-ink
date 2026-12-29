@@ -1,10 +1,11 @@
-import { type BoxProps, type TextProps } from "ink";
+import type { BoxProps, TextProps } from "ink";
 
 import {
+  isColor,
   SPATIAL_VALUES,
   SPATIAL_VALUES_MAP,
   type SpatialValueOutput,
-} from "./data/index.js";
+} from "./data/index.ts";
 
 // types
 // -----
@@ -17,39 +18,25 @@ export type Props = Mutable<BoxProps & TextProps>;
 
 export type UtilityData = readonly [head: string, rest: string | undefined];
 
+/** The Ink props, or `false` or a string with the reason if the value is invalid. */
+export type UtilityResult = Props | string | false;
 export type UtilityTransformer = (
   value: string | undefined,
   currentProps: Props,
-) => Props | false;
-export type UtilityTransformerMap = Record<string, UtilityTransformer | Props>;
+) => UtilityResult;
+export type UtilityTransformers = Record<string, UtilityTransformer | Props>;
 
 // parsing
 // -------
 
-const HEAD_REGEXP = "(?<head>[a-z]+)";
-const REST_REGEXP = "(-(?<rest>.+?))?";
-const FRAGMENT_REGEXP = new RegExp(`^${HEAD_REGEXP}${REST_REGEXP}$`);
-
-export function isFragment(fragment: unknown) {
-  if (typeof fragment !== "string") return false;
-  const match = fragment.match(FRAGMENT_REGEXP);
-  if (!match || !match.groups) return false;
-  const { head } = match.groups;
-  if (!head) return false;
-  return true;
-}
-
+/** Splits `gap-x-2` into `gap` and `x-2`. */
 export function parseFragment(fragment: string): UtilityData {
-  const match = fragment.match(FRAGMENT_REGEXP);
-  if (!match || !match.groups)
-    throw new Error(`Error parsing fragment: ${fragment}`);
-  const { head, rest } = match.groups;
-  if (!head) throw new Error(`Error parsing fragment: ${fragment}`);
-  return [head, rest] as const;
+  const [, head, rest] = fragment.match(/^(-?[a-z]+)-(.+)$/) ?? [];
+  return head ? [head, rest] : [fragment, undefined];
 }
 
-const ARBITRARY_VALUE_REGEXP = `\\[(?<value>.*)\\]`;
-export function parseArbitraryValue(rawValue: string) {
+const ARBITRARY_VALUE_REGEXP = /^\[(?<value>.*)\]$/;
+export function parseArbitraryValue(rawValue: string): string | false {
   const match = rawValue.match(ARBITRARY_VALUE_REGEXP);
   if (!match || !match.groups) return false;
   const { value } = match.groups;
@@ -82,8 +69,8 @@ export function parseFractionalValue(value: string): string | false {
   return withMaxDecimalPlaces((num / den) * 100, 6);
 }
 
-const PERCENTAGE_VALUE_REGEXP = /^(?<value>\d{1,6})%$/;
-export function parsePercentageValue(value: string) {
+const PERCENTAGE_VALUE_REGEXP = /^(?<value>\d{1,6}(?:\.\d+)?)%$/;
+export function parsePercentageValue(value: string): string | false {
   const match = value.match(PERCENTAGE_VALUE_REGEXP);
   if (!match || !match.groups) return false;
   const { value: percentage } = match.groups;
@@ -105,9 +92,19 @@ type KebabCaseToCamelCase<S extends string> = S extends `${infer T}-${infer U}`
 export function kebabCaseToCamelCase<S extends string>(
   s: S,
 ): KebabCaseToCamelCase<S> {
-  return s.replace(/-([a-z])/g, (m) =>
-    m[1].toUpperCase(),
+  return s.replace(/-([a-z])/g, (_, letter: string) =>
+    letter.toUpperCase(),
   ) as KebabCaseToCamelCase<S>;
+}
+
+const HEX_COLOR_REGEXP = /^#(?:[\da-f]{3}){1,2}$/i;
+export function parseColor(value: string | undefined): string | false {
+  if (!value) return false;
+  if (isColor(value)) return kebabCaseToCamelCase(value);
+  const arbitraryValue = parseArbitraryValue(value);
+  return (
+    arbitraryValue && HEX_COLOR_REGEXP.test(arbitraryValue) && arbitraryValue
+  );
 }
 
 const DEFAULT_MAX_NUMERIC_VALUE = 99999;
@@ -118,26 +115,24 @@ type NumericValueOptions = {
 };
 
 function isValidNumericValue(
-  value: number,
+  value: string,
   {
     maxValue = DEFAULT_MAX_NUMERIC_VALUE,
     allowNegative = false,
   }: NumericValueOptions = {},
 ) {
-  return (
-    Number.isSafeInteger(value) &&
-    (allowNegative || value >= 0) &&
-    value <= maxValue
-  );
+  const integer = allowNegative ? /^-?\d+$/ : /^\d+$/;
+  return integer.test(value) && Math.abs(Number(value)) <= maxValue;
 }
 
 export type NumericTransformerOptions = NumericValueOptions & {
+  negate?: boolean;
   defaultValue?: number;
   fallbackFn?: (
     property: string,
     value: string,
     currentProps: Props,
-  ) => Props | false;
+  ) => UtilityResult;
 };
 
 export function numericTransformer(
@@ -145,6 +140,7 @@ export function numericTransformer(
   {
     maxValue = DEFAULT_MAX_NUMERIC_VALUE,
     allowNegative = false,
+    negate = false,
     defaultValue,
     fallbackFn,
   }: NumericTransformerOptions = {},
@@ -155,31 +151,19 @@ export function numericTransformer(
       return { [property]: defaultValue };
     }
 
-    function isValid(number: number) {
-      return isValidNumericValue(number, { maxValue, allowNegative });
-    }
+    const rawValue = parseArbitraryValue(value) || value;
+    if (!isValidNumericValue(rawValue, { maxValue, allowNegative }))
+      return fallbackFn?.(property, rawValue, currentProps) ?? false;
 
-    let numericValue = Number(value);
-    if (!isValid(numericValue)) {
-      const arbitraryValue = parseArbitraryValue(value);
-      // try parsing arbitrary value syntax
-      numericValue = Number(arbitraryValue);
-      if (arbitraryValue === false || !isValid(numericValue)) {
-        if (fallbackFn)
-          return fallbackFn(
-            property,
-            arbitraryValue === false ? value : arbitraryValue,
-            currentProps,
-          );
-        return false;
-      }
-    }
-
-    return { [property]: numericValue };
+    const numericValue = Number(rawValue);
+    return { [property]: negate ? 0 - numericValue : numericValue };
   };
 }
 
-export function percentageFallback(property: string, value: string) {
+export function percentageFallback(
+  property: string,
+  value: string,
+): Props | false {
   let percentage = parseFractionalValue(value);
   if (!percentage) percentage = parsePercentageValue(value);
   if (!percentage) {
@@ -192,8 +176,8 @@ export function percentageFallback(property: string, value: string) {
 export function spatialTransformers(
   utility: string,
   createTransformer: (spatialValue?: SpatialValueOutput) => UtilityTransformer,
-) {
-  const transformers: UtilityTransformerMap = {
+): UtilityTransformers {
+  const transformers: UtilityTransformers = {
     [utility]: createTransformer(),
   };
   SPATIAL_VALUES.forEach((spatialValue) => {

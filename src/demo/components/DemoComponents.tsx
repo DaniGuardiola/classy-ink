@@ -1,6 +1,8 @@
-import { Box, Text } from "../../index.js"; // "classy-ink"
+import type { ReactNode } from "react";
 
-export function DemoPageTitle({ children }: { children: string }) {
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+
+export function DemoPageTitle({ children }: { children: string }): ReactNode {
   return (
     <Box class="border-b">
       <Text class="font-bold">{children}</Text>

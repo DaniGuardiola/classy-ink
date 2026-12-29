@@ -2,16 +2,15 @@
 import { render, useInput } from "ink";
 import { useState } from "react";
 
-import { ClassyInkProvider } from "../components/ClassyInkProvider.js";
-import { Box, Text } from "../index.js"; // "classy-ink"
-import { BasicDemo } from "./components/BasicDemo.js";
-import { BorderDemo } from "./components/BorderDemo.js";
-import { FlexDemo } from "./components/FlexDemo.js";
-import { FlexDemo2 } from "./components/FlexDemo2.js";
-import { RainboxText } from "./components/RainbowText.js";
-import { TextDemo } from "./components/TextDemo.js";
-import { ASCII_TITLE } from "./lib/ascii-title.js";
-import { clsx } from "./lib/clsx.js";
+import { Box, Text } from "../index.ts"; // "classy-ink"
+import { BasicDemo } from "./components/BasicDemo.tsx";
+import { BorderDemo } from "./components/BorderDemo.tsx";
+import { FlexDemo } from "./components/FlexDemo.tsx";
+import { FlexDemo2 } from "./components/FlexDemo2.tsx";
+import { RainboxText } from "./components/RainbowText.tsx";
+import { TextDemo } from "./components/TextDemo.tsx";
+import { ASCII_TITLE } from "./lib/ascii-title.ts";
+import { clsx } from "./lib/clsx.ts";
 
 type PageButtonProps = {
   children: string;
@@ -93,12 +92,10 @@ function Menu({ onDemoStart }: MenuProps) {
     }
   });
   return (
-    <ClassyInkProvider>
-      <Box class="border-t border-b border-double border-blue">
-        <MenuButton selected={selected === "START"}>Start demo</MenuButton>
-        <MenuButton selected={selected === "QUIT"}>Quit</MenuButton>
-      </Box>
-    </ClassyInkProvider>
+    <Box class="border-t border-b border-double border-blue">
+      <MenuButton selected={selected === "START"}>Start demo</MenuButton>
+      <MenuButton selected={selected === "QUIT"}>Quit</MenuButton>
+    </Box>
   );
 }
 

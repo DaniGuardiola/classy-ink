@@ -2,34 +2,38 @@
   <img alt="The Classy Ink logo" src="https://github.com/DaniGuardiola/classy-ink/raw/main/logo.png">
 </p>
 
-> Build classy CLI interfaces with [Tailwind CSS](https://tailwindcss.com)-inspired utility classes and [Ink](https://term.ink/).
+Style [Ink](https://term.ink/) apps with [Tailwind](https://tailwindcss.com)-like classes. Classy Ink gives you drop-in replacements for Ink's `Box` and `Text` that take a `class` prop:
 
-Classy Ink is a simple drop-in replacement for the `Box` and `Text` Ink components. It adds support for utility classes through the `class` prop.
+```tsx
+import { Box, Text } from "classy-ink";
 
----
-
-Try the demo now!
-
+<Box class="border border-round border-cyan px-2">
+  <Text class="text-cyan font-bold">Hello!</Text>
+</Box>;
 ```
+
+Try the demo in your terminal:
+
+```sh
 npx classy-ink
 ```
 
-Or [try it in your browser](https://stackblitz.com/edit/classy-ink-demo?file=README&view=editor).
+## Install
 
-## <a name='Install'></a>Install
-
-```
-npm install classy-ink
+```sh
+npm install classy-ink ink react
 ```
 
-## <a name='Example'></a>Example
+It needs Ink 7 or later, React 19.2 or later, and Node.js 22.12 or later. It is ESM only.
+
+## Example
 
 <p align="center">
   <img alt="A screenshot of the example code below" src="https://github.com/DaniGuardiola/classy-ink/raw/main/example.png">
 </p>
 
 ```tsx
-import { render } from "ink";
+import { render, useInput } from "ink";
 import { Box, Text } from "classy-ink";
 
 function Divider() {
@@ -38,7 +42,7 @@ function Divider() {
 
 function Button({ label }: { label: string }) {
   return (
-    <Box class="border-round bg-blue px-1">
+    <Box class="border border-round px-1">
       <Text class="text-white font-bold">{label}</Text>
     </Box>
   );
@@ -47,7 +51,7 @@ function Button({ label }: { label: string }) {
 function InputField({ label }: { label: string }) {
   return (
     <Box class="items-center">
-      <Text class="mr-2">{label}:</Text>
+      <Text>{label}:</Text>
       <Box class="border border-round border-cyan px-2">
         <Text class="text-cyan">_____________</Text>
       </Box>
@@ -56,6 +60,7 @@ function InputField({ label }: { label: string }) {
 }
 
 function App() {
+  useInput(() => {}); // keeps the app open
   return (
     <Box class="border border-round border-green flex-col px-2 py-1">
       <Box class="justify-between">
@@ -82,262 +87,125 @@ function App() {
 render(<App />);
 ```
 
-You can [run and edit this example live](https://stackblitz.com/edit/classy-ink-example?file=example.tsx&view=editor) in your browser.
+## How classes work
 
-## <a name='Features'></a>Features
+- They are compiled while your app runs, so unlike in Tailwind, you can build them from variables: ``class={`border-${color}-bright`}``.
+- When two classes set the same thing, the last one wins: `"text-blue text-red"` is red.
+- Specific classes win over general ones in any order: `"mt-0 m-2"` has no top margin.
+- Ink's own props still work, and win over classes: `<Box class="flex-col" flexDirection="row" />` is a row.
+- A class that doesn't exist throws an error that names it.
 
-- Full support\* for all of `Box` and `Text` style props.
-- Optimized for familiarity. Tailwind CSS users will feel right at home.
-- Compatible with [Tailwind CSS Intellisense](https://tailwindcss.com/docs/editor-setup#intelli-sense-for-vs-code) and [automatic sorting](https://github.com/tailwindlabs/prettier-plugin-tailwindcss).
-- Customizable screen variants (`sm`, `md`, `lg`...) to adapt to different terminal sizes. _(coming soon)_
-- Runtime compilation, which enables dynamic values like `border-${color}`.
-- Optional cache that prevents recompilation.
+## Classes for `Box`
 
-_\* While all props are supported, some small subsets of functionality are not fully implemented yet. See the [Current limitations](#current-limitations) section for more information._
+In the tables, `<n>` and the other placeholders stand for [these values](#values).
 
-## <a name='Contents'></a>Contents
+| Class                                                                                                   | Ink prop                                                                                        |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `flex`, `hidden`                                                                                        | `display`                                                                                       |
+| `absolute`, `relative`, `static`                                                                        | `position`                                                                                      |
+| `flex-row`, `flex-col`, `flex-row-reverse`, `flex-col-reverse`                                          | `flexDirection`                                                                                 |
+| `flex-wrap`, `flex-nowrap`, `flex-wrap-reverse`                                                         | `flexWrap`                                                                                      |
+| `grow`, `grow-<n>`                                                                                      | `flexGrow`                                                                                      |
+| `shrink`, `shrink-<n>`                                                                                  | `flexShrink`                                                                                    |
+| `basis-<size>`                                                                                          | `flexBasis`                                                                                     |
+| `items-start`, `items-center`, `items-end`, `items-stretch`, `items-baseline`                           | `alignItems`                                                                                    |
+| `self-auto`, `self-start`, `self-center`, `self-end`, `self-stretch`, `self-baseline`                   | `alignSelf`                                                                                     |
+| `justify-start`, `justify-center`, `justify-end`, `justify-between`, `justify-around`, `justify-evenly` | `justifyContent`                                                                                |
+| `gap-<n>`, `gap-x-<n>`, `gap-y-<n>`                                                                     | `gap`, `columnGap`, `rowGap`                                                                    |
+| `m-<n>`, `mx-<n>`, `my-<n>`, `mt-<n>`, `mr-<n>`, `mb-<n>`, `ml-<n>`                                     | `margin`, `marginX`, `marginY`, `marginTop`, `marginRight`, `marginBottom`, `marginLeft`        |
+| `-m-<n>`, `-mx-<n>`, `-my-<n>`, `-mt-<n>`, `-mr-<n>`, `-mb-<n>`, `-ml-<n>`                              | `margin`, `marginX`, `marginY`, `marginTop`, `marginRight`, `marginBottom`, `marginLeft`        |
+| `p-<n>`, `px-<n>`, `py-<n>`, `pt-<n>`, `pr-<n>`, `pb-<n>`, `pl-<n>`                                     | `padding`, `paddingX`, `paddingY`, `paddingTop`, `paddingRight`, `paddingBottom`, `paddingLeft` |
+| `w-<size>`, `h-<size>`                                                                                  | `width`, `height`                                                                               |
+| `min-w-<n>`, `min-h-<size>`                                                                             | `minWidth`, `minHeight`                                                                         |
+| `max-w-<n>`, `max-h-<size>`                                                                             | `maxWidth`, `maxHeight`                                                                         |
+| `overflow-visible`, `overflow-hidden`                                                                   | `overflow`                                                                                      |
+| `overflow-x-visible`, `overflow-x-hidden`, `overflow-y-visible`, `overflow-y-hidden`                    | `overflowX`, `overflowY`                                                                        |
+| `border`, `border-<side>`                                                                               | `borderStyle`, `borderTop`, `borderRight`, `borderBottom`, `borderLeft`                         |
+| `border-<style>`                                                                                        | `borderStyle`                                                                                   |
+| `border-<color>`                                                                                        | `borderColor`                                                                                   |
+| `border-<side>-<color>`                                                                                 | `borderTopColor`, `borderRightColor`, `borderBottomColor`, `borderLeftColor`                    |
+| `border-dim`                                                                                            | `borderDimColor`                                                                                |
+| `border-<side>-dim`                                                                                     | `borderTopDimColor`, `borderRightDimColor`, `borderBottomDimColor`, `borderLeftDimColor`        |
+| `bg-<color>`                                                                                            | `backgroundColor`                                                                               |
 
-<!-- vscode-markdown-toc -->
+`border-t` and the like show only the sides you name, so `border-t border-b` draws two lines. `border` shows all four. The line is `single` unless you add a style, like in `border border-round`.
 
-- [Install](#install)
-- [Example](#example)
-- [Features](#features)
-- [Contents](#contents)
-- [Usage](#usage)
-  - [IDE features (optional)](#ide-features-optional)
-  - [Cache (optional)](#cache-optional)
-  - [Tips](#tips)
-- [Utility classes](#utility-classes)
-  - [`Box` props](#box-props)
-  - [`Text` props](#text-props)
-- [Notes](#notes)
-  - [Colors](#colors)
-  - [Borders](#borders)
-  - [Current limitations](#current-limitations)
-- [Custom usage](#custom-usage)
-- [Contributing](#contributing)
-- [Author](#author)
+Props that aren't in the table, like `alignContent` or `borderBackgroundColor`, have no class. Pass them as props.
 
-<!-- vscode-markdown-toc-config
-	numbering=false
-	autoSave=true
-	/vscode-markdown-toc-config -->
-<!-- /vscode-markdown-toc -->
+## Classes for `Text`
 
-For a history of changes, see the [changelog](CHANGELOG.md).
+| Class                                                           | Ink prop          |
+| --------------------------------------------------------------- | ----------------- |
+| `text-<color>`                                                  | `color`           |
+| `bg-<color>`                                                    | `backgroundColor` |
+| `text-dim`                                                      | `dimColor`        |
+| `font-bold`                                                     | `bold`            |
+| `italic`                                                        | `italic`          |
+| `underline`                                                     | `underline`       |
+| `strike`                                                        | `strikethrough`   |
+| `inverse`                                                       | `inverse`         |
+| `whitespace-wrap`, `whitespace-nowrap`                          | `wrap`            |
+| `truncate`, `truncate-start`, `truncate-middle`, `truncate-end` | `wrap`            |
 
-## <a name='Usage'></a>Usage
+Ink's `Text` has no margin, padding or size. Put it in a `Box` for that.
 
-1. Import `Box` and `Text` from `classy-ink` instead of `ink`.
+## Values
 
-   ```tsx
-   import { Box, Text } from "classy-ink";
-   ```
+| Placeholder | Values                                                                                                                                                                                                                                                                      |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<n>`       | A whole number: `4` or `[4]`                                                                                                                                                                                                                                                |
+| `<size>`    | A whole number, a fraction or a percentage: `4`, `1/2`, `full`, `[33.3%]`                                                                                                                                                                                                   |
+| `<side>`    | `t`, `r`, `b`, `l`, `x` (left and right), `y` (top and bottom)                                                                                                                                                                                                              |
+| `<style>`   | `single`, `double`, `round`, `bold`, `single-double`, `double-single`, `classic`, `arrow`                                                                                                                                                                                   |
+| `<color>`   | `black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `gray` or `grey`, a hex color like `[#ff8800]`, or a brighter version: `black-bright`, `red-bright`, `green-bright`, `yellow-bright`, `blue-bright`, `magenta-bright`, `cyan-bright`, `white-bright` |
 
-2. Use the `class` prop to apply styles.
+`min-w` and `max-w` only take whole numbers, because Ink doesn't support percentages there.
 
-   ```tsx
-   <Box class="min-w-1/2 border flex-wrap px-3 py-1 gap-2">
-     <Text class="text-red">Hello</Text>
-     <Text class="text-white bg-blue font-bold">World!</Text>
-   </Box>
-   ```
+## Editor setup
 
-### <a name='IDEfeaturesoptional'></a>IDE features (optional)
+The Tailwind CSS extension for [VS Code and other editors](https://tailwindcss.com/docs/editor-setup) can suggest these classes and show the Ink props they set. Your app doesn't need Tailwind to run, only the extension does:
 
-While Classy Ink is completely separate from Tailwind CSS, some tooling is compatible due to the similarities between the two projects. In particular, a big amount of effort was spent on Intellisense compatibility through a hand-made Tailwind CSS configuration.
-
-1. Install the [Tailwind CSS Intellisense extension](https://tailwindcss.com/docs/editor-setup#intelli-sense-for-vs-code) for Visual Studio Code or any supported IDE.
-
-2. Install `tailwindcss` in your project.
-
-   ```
-   npm install -D tailwindcss
-   ```
-
-3. Create a `tailwind.config.js` file in the project root with the following content:
-
-   ```tsx
-   import { tailwindConfig } from "classy-ink/intellisense";
-
-   export default tailwindConfig;
-   ```
-
-For automatic class sorting, set up the [Tailwind CSS Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss).
-
-> Note that the Tailwind CSS configuration is NOT used for the actual compilation or anything else. It's only used for Intellisense.
-
-### <a name='Cacheoptional'></a>Cache (optional)
-
-To use the cache, wrap your app in a `<ClassyInkProvider />`, for example:
-
-```tsx
-import { ClassyInkProvider, Box } from "classy-ink";
-
-function App() {
-  return (
-    <ClassyInkProvider>
-      <Box class="border p-1" />
-    </ClassyInkProvider>
-  );
-}
+```sh
+npm install -D tailwindcss
 ```
 
-The cache size can be configured with the `maxCacheSize` prop (default: `500`). It can also be disabled by passing the value `0`.
+Create `tailwind.config.js`:
 
-Note that you might not need the cache at all. CLI apps are usually not very dynamic, so the performance impact of recompiling classes is negligible.
+```js
+import { tailwindConfig } from "classy-ink/intellisense";
 
-Also, note that the cache uses a [Least Recently Used](<https://en.wikipedia.org/wiki/Cache_replacement_policies#Least_recently_used_(LRU)>) algorithm, in case that's relevant to your use case.
-
-### <a name='Tips'></a>Tips
-
-The compilation process occurs at runtime, so you can use dynamic values in your classes. If you're used to Tailwind CSS (where this is not possible), this might be a welcome difference.
-
-For example, the following will work:
-
-```tsx
-<Box class={`border-${color}-bright`} />
+export default tailwindConfig;
 ```
 
----
+With Tailwind 3 (3.3 or later), that's it. With Tailwind 4, the extension looks for a CSS file, so create `tailwind.css` next to it:
 
-You can still pass any style props you want, and they will take precedence over the Classy Ink classes.
-
-For example, in the following code the final value of `flexDirection` will be `"row"` instead of `"column"`:
-
-```tsx
-<Box class="flex-col" flexDirection="row" />
+```css
+@config "./tailwind.config.js";
 ```
 
----
+Tailwind 4 shows the Ink props from 4.1.18 on. It has no way to turn off its own classes, so some that Classy Ink doesn't have, like `grid`, are suggested too. Don't add `@import "tailwindcss"`: it brings in thousands more.
 
-CLI apps are usually not very dynamic, so the cost of compiling (and recompiling) is often negligible. Furthermore, with the optional cache, it's even less of a problem. This means that normally there's no reason to use style props directly (over utility classes) for performance reasons.
+To sort classes, use the [Prettier plugin](https://github.com/tailwindlabs/prettier-plugin-tailwindcss). With Tailwind 4, set its `tailwindStylesheet` option to `"./tailwind.css"`. If a string has two classes for the same thing, sorting can change which one wins, so keep only one.
 
-The main exception is a highly dynamic value that changes very frequently. In that case, it's recommended to extract that value into a style prop while leaving others as utility classes.
+## Use it with other components
 
----
-
-Utilities that support a numeric value (`gap`, `m`, `grow`...) also support the arbitrary value syntax (e.g. `gap-[4]`).
-
----
-
-Classy Ink is relatively lax about allowed values in comparison to Tailwind CSS. For example, `w-23/58` (equivalent to `width: 0.396551724%`) and `w-71827` will work out of the box, even though they are atypical.
-
-Values like these are not "officially supported" though, and might stop working in a future update. If you need them, use the arbitrary value syntax (e.g. `w-[0.396551%]` or `w-[71827]`) which will always support custom values.
-
-## <a name='Utilityclasses'></a>Utility classes
-
-All `<Box />` and `<Text />` style props are supported. Below are their equivalent Classy Ink utilities.
-
-### <a name='Boxprops'></a>`Box` props
-
-- `position`: `absolute` and `relative`
-- `columnGap`: `gap-x-<n>`
-- `rowGap`: `gap-y-<n>`
-- `gap`: `gap-<n>`
-- `margin`: `m-<n>`
-- `margin<X|Y|Top|Bottom|Left|Right>`: `m-<x|y|t|b|l|r>-<n>`
-- `padding`: `p-<n>`
-- `padding<X|Y|Top|Bottom|Left|Right>`: `p-<x|y|t|b|l|r>-<n>`
-- `flexGrow`: `grow` (value: `1`) and `grow-<n>`
-- `flexShrink`: `shrink` (value: `1`) and `shrink-<n>`
-- `flexDirection`: `flex-<row|row-reverse|column|column-reverse>`
-- `flexBasis`: `basis-<n>`
-- `flexWrap`: `flex-<nowrap|wrap|wrap-reverse>`
-- `alignItems`: `items-<start|center|end|stretch>`
-- `alignSelf`: `self-<start|center|end|auto>`
-- `justifyContent`: `justify-<start|end|between|around|center>`
-- `width`: `w-<n>`, `w-<n/n>`, `w-[<n>%]` and `w-full`
-- `height`: `h-<n>`, `h-<n/n>`, `h-[<n>%]` and `h-full`
-- `minWidth`: `min-w-<n>`, `min-w-<n/n>`, `min-w-[<n>%]` and `min-w-full`
-- `minHeight`: `min-h-<n>`, `min-h-<n/n>`, `min-h-[<n>%]` and `min-h-full`
-- `display`: `flex` and `hidden`
-- `borderStyle`: `border-<style>`
-- `border<Top|Bottom|Left|Right>Style`: `border-<t|b|l|r>`
-- `borderColor`: `border-<color>`
-- `border<Top|Bottom|Left|Right>Color`: `border-<t|b|l|r>-<color>`
-- `borderDimColor`: `border-dim`
-- `border<Top|Bottom|Left|Right>DimColor`: `border-<t|b|l|r>-dim`
-- `overflow`: `overflow-<visible|hidden>`
-- `overflow<X|Y>`: `overflow-<x|y>-<visible|hidden>`
-
-### <a name='Textprops'></a>`Text` props
-
-- `color`: `text-<color>`
-- `backgroundColor`: `bg-<color>`
-- `dimColor`: `text-dim`
-- `bold`: `font-bold`
-- `italic`: `italic`
-- `underline`: `underline`
-- `strikethrough`: `strike`
-- `inverse`: `inverse`
-- `wrap`: `whitespace-wrap`, `whitespace-nowrap` (equivalent to `truncate`), `truncate` (truncates the end), `truncate-<start|middle>`
-
-## <a name='Notes'></a>Notes
-
-### <a name='Colors'></a>Colors
-
-The following colors are supported:
-
-- `black`
-- `white`
-- `gray`
-- `red`
-- `green`
-- `yellow`
-- `blue`
-- `cyan`
-- `magenta`
-
-All colors except `gray` also have a "bright" equivalent named `<color>-bright` (e.g. `red-bright`).
-
-### <a name='Borders'></a>Borders
-
-- `border` sets `borderStyle: "single"` and enables all sides (`borderTop`, `borderBottom`, `borderLeft`, `borderRight`).
-- When `border-<t|b|l|r>` is set:
-  - `borderStyle` is set to `"single"` unless another style is already set **for all sides** (`border-<style>`).
-  - All other sides are disabled (set to `false`) unless enabled elsewhere. In other words, it functions as a "whitelist". Note that `border` always enables all sides.
-
-### <a name='Currentlimitations'></a>Current limitations
-
-- Setting border style by side/corner (`border-<tl|t|tr|r|br|b|bl|l|a>-<style>`) is not supported.
-- `basis` only supports basic numeric values.
-- Margin utilities only support negative values through arbitrary value syntax (e.g. `ml-[-1]`). Standard syntax (e.g. `-ml-1`) is not supported. Negative percentages are not supported either.
-- There is no sense of "RTL" or "LTR" in Ink, so logical utilities like `ms-<n>` (`margin-inline-start`) are not supported.
-
-## Custom usage
-
-If you have some kind of custom use case, you can use the `useClassyInk` hook or the `compileClass` function directly.
-
-Both take a class string and return an object with the corresponding Ink props. The hook wraps the function and adds memoization and caching logic on top.
-
-Unless there's a good reason to do otherwise, the hook is recommended over the function.
+`useClassyInk` turns a class string into Ink props, so your own components can take classes too:
 
 ```tsx
-// note: incomplete example for illustration purposes
-import { compileClass } from "classy-ink";
+import { type BoxProps, useClassyInk } from "classy-ink";
 import { Box } from "ink";
 
-function MyCustomBox({ class: className, ...props }) {
-  return <Box {...useClassyInk(className)} {...props} />;
+function Card({ class: className, ...props }: BoxProps) {
+  return <Box borderStyle="round" {...useClassyInk(className)} {...props} />;
 }
-
-// or
-
-const inkProps = compileClass("border border-red");
-<Box {...inkProps} />;
 ```
 
-## <a name='Contributing'></a>Contributing
+It remembers the classes it has already compiled, so the props it returns are frozen. To change one, make a copy: `{ ...useClassyInk(className), paddingX: 5 }`. `compileClass` returns new props every time, and works outside of React.
 
-Install [`bun`](https://bun.sh/) and install dependencies with `bun i`.
+## Contributing
 
-You can run `bun demo:watch` to start the demo and automatically restart on changes.
+Contributions are welcome. Install [Bun](https://bun.com) and run `bun install`, then `bun demo:watch` to work on the demo, and `bun test` to run the tests.
 
-Contributions are welcome, especially those that add missing features like the ones listed in [Current limitations](#current-limitations).
+## Author
 
-## <a name='Author'></a>Author
-
-Classy Ink was built by [Dani Guardiola](https://dio.la/).
-
-Classy Ink is NOT affiliated with Tailwind CSS, Tailwind Labs Inc., or the Ink project.
+Classy Ink was built by [Dani Guardiola](https://dio.la/). It is not affiliated with Tailwind CSS, Tailwind Labs Inc. or the Ink project.

@@ -1,12 +1,10 @@
-import { Box, Text } from "../../index.js"; // "classy-ink"
-import { DemoPageTitle } from "./DemoComponents.js";
+import type { ReactNode } from "react";
 
-function repeat(n: number, fn: (i: number) => JSX.Element) {
-  const elements = [];
-  for (let i = 1; i <= n; i++) {
-    elements.push(fn(i));
-  }
-  return elements;
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+import { DemoPageTitle } from "./DemoComponents.tsx";
+
+function repeat(n: number, fn: (i: number) => ReactNode) {
+  return Array.from({ length: n }, (_, i) => fn(i + 1));
 }
 
 function Column1() {
@@ -113,7 +111,7 @@ function Column2() {
   );
 }
 
-export function FlexDemo2() {
+export function FlexDemo2(): ReactNode {
   return (
     <Box class="flex-col px-1 grow gap-1">
       <DemoPageTitle>Flex layout (2)</DemoPageTitle>

@@ -1,5 +1,7 @@
-import { Box, Text } from "../../index.js"; // "classy-ink"
-import { DemoPageTitle } from "./DemoComponents.js";
+import type { ReactNode } from "react";
+
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+import { DemoPageTitle } from "./DemoComponents.tsx";
 
 function Column1() {
   return (
@@ -29,9 +31,9 @@ function Column1() {
         </Box>
       </Box>
       <Box class="flex-col">
-        <Text class="italic">ml-[-2]</Text>
+        <Text class="italic">-ml-2</Text>
         <Box class="border">
-          <Box class="border border-red ml-[-2] w-3" />
+          <Box class="border border-red -ml-2 w-3" />
         </Box>
       </Box>
     </Box>
@@ -104,7 +106,7 @@ function Column3() {
   );
 }
 
-export function BasicDemo() {
+export function BasicDemo(): ReactNode {
   return (
     <Box class="flex-col px-1 grow gap-1">
       <DemoPageTitle>Basic utilities</DemoPageTitle>

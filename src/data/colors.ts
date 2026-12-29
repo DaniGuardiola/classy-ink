@@ -20,5 +20,5 @@ export const COLORS = [
 ] as const;
 export type Color = (typeof COLORS)[number];
 export function isColor(color?: unknown): color is Color {
-  return COLORS.includes(color as any);
+  return (COLORS as readonly unknown[]).includes(color);
 }

@@ -1,12 +1,11 @@
 import {
-  isColor,
   isTextTruncateValue,
   isTextWhitespaceValue,
   TEXT_WHITESPACE_MAP,
-} from "../data/index.js";
-import { kebabCaseToCamelCase, type UtilityTransformerMap } from "../shared.js";
+} from "../data/index.ts";
+import { parseColor, type UtilityTransformers } from "../shared.ts";
 
-export const TEXT_TRANSFORMER_MAP: UtilityTransformerMap = {
+export const TEXT_TRANSFORMER_MAP: UtilityTransformers = {
   // wrapping
   whitespace: (value) => {
     if (isTextWhitespaceValue(value))
@@ -22,14 +21,14 @@ export const TEXT_TRANSFORMER_MAP: UtilityTransformerMap = {
   // color
   text: (value) => {
     if (value === "dim") return { dimColor: true };
-    if (isColor(value)) return { color: kebabCaseToCamelCase(value) };
-    return false;
+    const color = parseColor(value);
+    return color && { color };
   },
 
   // background color
   bg: (value) => {
-    if (isColor(value)) return { backgroundColor: kebabCaseToCamelCase(value) };
-    return false;
+    const backgroundColor = parseColor(value);
+    return backgroundColor && { backgroundColor };
   },
 
   // format

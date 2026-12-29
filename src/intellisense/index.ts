@@ -1,31 +1,13 @@
-import { type Config } from "tailwindcss";
+import type { Config } from "tailwindcss";
 import plugin from "tailwindcss/plugin.js";
 
-import { type Color, isColor } from "../data/index.js";
-import { BASE_UTILITIES } from "./base.js";
-import { BORDER_UTILITIES } from "./border.js";
-import { FLEX_UTILITIES } from "./flex.js";
-import {
-  type DynamicUtilities,
-  type DynamicUtility,
-  INVALID_UTILITY,
-  type StaticUtilities,
-  type StaticUtility,
-  type Utilities,
-} from "./shared.js";
-import { TEXT_UTILITIES } from "./text.js";
+import { COLORS } from "../data/index.ts";
+import { compileClass } from "../lib/compile-class.ts";
+import { kebabCaseToCamelCase } from "../shared.ts";
+import { DYNAMIC_CLASSES, STATIC_CLASSES } from "./classes.ts";
 
-const UTILITIES: Utilities = {
-  ...BASE_UTILITIES,
-  ...BORDER_UTILITIES,
-  ...FLEX_UTILITIES,
-  ...TEXT_UTILITIES,
-};
-
-const ZERO_WIDTH_SPACE = "\u200b";
-const COLOR_PREFIX = "$color$:";
 // based on https://github.com/mbadolato/iTerm2-Color-Schemes/blob/master/windowsterminal/Ubuntu.json
-const COLOR_MAP: Record<Color, string> = {
+const COLOR_MAP: Record<(typeof COLORS)[number], string> = {
   black: "#2e3436",
   red: "#cc0000",
   green: "#4e9a06",
@@ -45,73 +27,76 @@ const COLOR_MAP: Record<Color, string> = {
   "cyan-bright": "#34e2e2",
   "white-bright": "#eeeeec",
 };
+const HEX_BY_INK_COLOR = new Map(
+  COLORS.map((color) => [
+    kebabCaseToCamelCase(color) as string,
+    COLOR_MAP[color],
+  ]),
+);
 
-function utilityToDocs(docs: StaticUtility) {
-  const result: Record<string, string> = {};
-  let lastColor: string | undefined;
-  (Array.isArray(docs) ? docs : [docs]).forEach((value, index) => {
-    const key =
-      value === INVALID_UTILITY
-        ? // empty space key makes the utility not show anything on
-          // hover - we exploit that to hide invalid utilities
-          ""
-        : // hack that makes utilities work with intellisense,
-          // empty space breaks it - another nice side effect is
-          // that successive props will be displayed with the same
-          // indentation
-          ZERO_WIDTH_SPACE.repeat(index + 1);
-    if (value.startsWith(COLOR_PREFIX)) {
-      lastColor = value.slice(COLOR_PREFIX.length);
-    } else {
-      if (lastColor) {
-        if (!isColor(lastColor)) throw new Error(`Invalid color: ${lastColor}`);
-        result.color = `${COLOR_MAP[lastColor]} /* ${value} */`;
-      } else result[key] = `/* ${value} */`;
-    }
-  });
-  return result;
-}
-const STATIC_UTILITIES: StaticUtilities = {};
-const DYNAMIC_UTILITIES: DynamicUtilities = {};
+const invisibleNames = new Map<string, string>();
 
-function isDynamicUtility(
-  utility: StaticUtility | DynamicUtility,
-): utility is DynamicUtility {
-  return Array.isArray(utility) && typeof utility[0] === "function";
+/** A property name that can't be seen, and is different for each prop. */
+function invisibleName(prop: string) {
+  const name =
+    invisibleNames.get(prop) ?? "\u200b".repeat(invisibleNames.size + 1);
+  invisibleNames.set(prop, name);
+  return name;
 }
 
-Object.entries(UTILITIES).forEach(([key, value]) => {
-  if (isDynamicUtility(value)) DYNAMIC_UTILITIES[key] = value;
-  else STATIC_UTILITIES[key] = value;
-});
-
-function wrapDynamicUtility([fn, values]: DynamicUtility) {
-  return [
-    (value: string | number) => utilityToDocs(fn(value)),
-    values,
-  ] as const;
+/**
+ * Describes the Ink props of a class as CSS, which is what editors show on
+ * hover. They use the property names to find conflicting classes, and preview
+ * the values that are colors.
+ */
+function toDocs(className: string): Record<string, string> {
+  const docs: Record<string, string> = {};
+  for (const [prop, value] of Object.entries(compileClass(className))) {
+    if (value === false) continue; // `border-t` leaves the other sides as they are
+    const comment = `/* ${prop}: ${JSON.stringify(value)} */`;
+    const color =
+      typeof value === "string" &&
+      (value.startsWith("#") ? value : HEX_BY_INK_COLOR.get(value));
+    if (color) docs[prop] = `${color} ${comment}`;
+    else docs[invisibleName(prop)] = comment;
+  }
+  return docs;
 }
 
-export const tailwindConfig: Config = {
+const config = {
   content: [],
   plugins: [
-    plugin(function ({ addUtilities, matchUtilities }) {
-      // static utilities
-      const processedStaticUtilities: Parameters<typeof addUtilities>[0] = {};
-      Object.entries(STATIC_UTILITIES).forEach(([className, docs]) => {
-        processedStaticUtilities[`.${className}`] = utilityToDocs(docs);
-      });
-      addUtilities(processedStaticUtilities);
-
-      // dynamic utilities
-      Object.entries(DYNAMIC_UTILITIES).forEach(([className, utility]) => {
-        const [fn, values] = wrapDynamicUtility(utility);
-        matchUtilities<string | number, unknown>(
-          { [className]: fn },
-          values ? { values } : undefined,
+    plugin((api) => {
+      api.addUtilities(
+        Object.fromEntries(
+          STATIC_CLASSES.map((className) => [
+            `.${className}`,
+            toDocs(className),
+          ]),
+        ),
+      );
+      for (const [name, values] of Object.entries(DYNAMIC_CLASSES)) {
+        api.matchUtilities(
+          {
+            [name]: (value) => {
+              // Tailwind 4 turns `-m-1` into `calc(1 * -1)`, and 3 into `-1`.
+              const number = value.replace(/^calc\((.+) \* -1\)$/, "-$1");
+              try {
+                return toDocs(`${name}-[${number}]`);
+              } catch {
+                return { "": "invalid" }; // hides it
+              }
+            },
+          },
+          {
+            values: Object.fromEntries(values.map((value) => [value, value])),
+            supportsNegativeValues: /^m[a-z]?$/.test(name), // margins
+          },
         );
-      });
+      }
     }),
   ],
-  corePlugins: [],
+  corePlugins: [], // only Tailwind 3 has this
 };
+
+export const tailwindConfig: Config = config;

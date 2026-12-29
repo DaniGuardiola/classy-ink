@@ -1,43 +1,38 @@
-import { parseFragment, type Props } from "../shared.js";
-import { UTILITY_TRANSFORMER_MAP } from "../transformers/index.js";
+import { parseFragment, type Props } from "../shared.ts";
+import { TRANSFORMERS } from "../transformers/index.ts";
 
-function transformUtility(
-  name: string,
-  value: string | undefined,
-  currentProps: Props,
-  fullUtility: string,
-) {
-  const transformer = UTILITY_TRANSFORMER_MAP[name];
-  if (!transformer) return false;
-  if (typeof transformer === "function") {
-    const result = transformer(value, currentProps);
-    if (!result) return false;
-    return result;
-  } else if (name === fullUtility) {
-    return transformer;
-  }
+function utilityToInkProps(utility: string, currentProps: Props) {
+  const [name, value] = parseFragment(utility);
+  const transformer = TRANSFORMERS.get(name);
+  if (typeof transformer === "function")
+    return transformer(value, currentProps);
+  return value === undefined && transformer;
 }
 
-function utilityToInkProps(utility: string, currentProps: Props): Props {
-  let result = transformUtility(utility, undefined, currentProps, utility);
-  if (result) return result;
-
-  const [name, value] = parseFragment(utility);
-  result = transformUtility(name, value, currentProps, utility);
-  if (!result) throw new Error(`Unknown utility: ${utility}`);
-  return result;
+/**
+ * Ink knows that `ml-1` is more specific than `mx-2`, but it has no props for
+ * the horizontal or vertical borders. `border-x-red` sets the left and right
+ * colors, so it has to go before `border-l-blue`.
+ */
+function isAxisBorder(utility: string) {
+  return /^border-[xy]-/.test(utility);
 }
 
 export function compileClass(className: string): Props {
   const props: Props = {};
-  className
-    .split(" ")
+  const utilities = className
+    .split(/\s+/)
     .filter(Boolean)
-    .sort()
-    .forEach((c) => {
-      const utilityProps = utilityToInkProps(c, props);
-      Object.assign(props, utilityProps);
-    });
-
+    .toSorted((a, b) => Number(isAxisBorder(b)) - Number(isAxisBorder(a)));
+  for (const utility of utilities) {
+    const utilityProps = utilityToInkProps(utility, props);
+    if (!utilityProps || typeof utilityProps === "string") {
+      const reason = utilityProps ? `: ${utilityProps}` : "";
+      throw new Error(
+        `Invalid class "${utility}" in ${JSON.stringify(className)}${reason}`,
+      );
+    }
+    Object.assign(props, utilityProps);
+  }
   return props;
 }

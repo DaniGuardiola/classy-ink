@@ -1,6 +1,8 @@
-import { BOX_STYLES, COLORS } from "../../data/index.js";
-import { Box, Text } from "../../index.js"; // "classy-ink"
-import { DemoPageTitle } from "./DemoComponents.js";
+import type { ReactNode } from "react";
+
+import { BOX_STYLES, COLORS } from "../../data/index.ts";
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+import { DemoPageTitle } from "./DemoComponents.tsx";
 
 function Column1() {
   return (
@@ -96,7 +98,7 @@ function Column3() {
   );
 }
 
-export function BorderDemo() {
+export function BorderDemo(): ReactNode {
   return (
     <Box class="flex-col px-1 grow gap-1">
       <DemoPageTitle>Border utilities</DemoPageTitle>

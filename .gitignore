@@ -1,13 +1,6 @@
 node_modules/
-\*.tsbuildinfo
-.eslintcache
-
-.env
-.env.development.local
-.env.test.local
-.env.production.local
-.env.local
-
 dist/
-.tshy/
-.tshy-build/
+*.tgz
+*.tsbuildinfo
+.env
+.env*.local

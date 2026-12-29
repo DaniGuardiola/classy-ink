@@ -8,15 +8,15 @@ import {
   isFlexWrapValue,
   isJustifyContentValue,
   JUSTIFY_CONTENT_MAP,
-} from "../data/index.js";
+} from "../data/index.ts";
 import {
-  isFragment,
   numericTransformer,
   parseFragment,
-  type UtilityTransformerMap,
-} from "../shared.js";
+  percentageFallback,
+  type UtilityTransformers,
+} from "../shared.ts";
 
-export const FLEX_TRANSFORMER_MAP: UtilityTransformerMap = {
+export const FLEX_TRANSFORMER_MAP: UtilityTransformers = {
   flex: (value) => {
     // display
     if (!value) return { display: "flex" };
@@ -34,7 +34,7 @@ export const FLEX_TRANSFORMER_MAP: UtilityTransformerMap = {
   // behavior
   grow: numericTransformer("flexGrow", { defaultValue: 1 }),
   shrink: numericTransformer("flexShrink", { defaultValue: 1 }),
-  basis: numericTransformer("flexBasis"),
+  basis: numericTransformer("flexBasis", { fallbackFn: percentageFallback }),
 
   // alignment
   items: (value) => {
@@ -53,13 +53,11 @@ export const FLEX_TRANSFORMER_MAP: UtilityTransformerMap = {
   // gap
   gap: (value, currentProps) => {
     if (!value) return false;
-    if (!isFragment(value))
-      return numericTransformer("gap")(value, currentProps);
     const [side, sideValue] = parseFragment(value);
     if (side === "x")
       return numericTransformer("columnGap")(sideValue, currentProps);
     if (side === "y")
       return numericTransformer("rowGap")(sideValue, currentProps);
-    return false;
+    return numericTransformer("gap")(value, currentProps);
   },
 };

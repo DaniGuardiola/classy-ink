@@ -1,73 +1,46 @@
-import {
-  isBoxStyle,
-  isColor,
-  isSide,
-  OUTPUT_SIDES,
-  type OutputSide,
-  SIDES_AND_CORNERS_MAP,
-} from "../data/index.js";
+import { BORDER_SIDES, isBorderSide, isBoxStyle } from "../data/index.ts";
 import {
   kebabCaseToCamelCase,
+  parseColor,
   parseFragment,
   type Props,
-  type UtilityTransformerMap,
-} from "../shared.js";
+  type UtilityTransformers,
+} from "../shared.ts";
 
-function enableBorderSide(side: OutputSide, currentProps: Props) {
-  const props: Props = {};
-  OUTPUT_SIDES.forEach((outputSide) => {
-    const property = kebabCaseToCamelCase(`border-${outputSide}`);
-    const currentValue = currentProps[property];
-    const targetValue = outputSide === side || currentValue === true;
-    props[property] = targetValue;
-  });
-  if (currentProps.borderStyle === undefined) props.borderStyle = "single";
+const ALL_SIDES = ["Top", "Right", "Bottom", "Left"] as const;
+type Side = (typeof ALL_SIDES)[number];
+
+function showSides(sides: readonly Side[], currentProps: Props): Props {
+  const props: Props = { borderStyle: currentProps.borderStyle ?? "single" };
+  for (const side of ALL_SIDES)
+    props[`border${side}`] =
+      sides.includes(side) || currentProps[`border${side}`] === true;
   return props;
 }
 
-export const BORDER_TRANSFORMER_MAP: UtilityTransformerMap = {
-  border: (value, currentProps) => {
-    // border
-    if (!value)
-      return {
-        borderStyle: currentProps.borderStyle ?? "single",
-        borderTop: true,
-        borderBottom: true,
-        borderLeft: true,
-        borderRight: true,
-      };
-    if (isSide(value)) {
-      const outputSide = SIDES_AND_CORNERS_MAP[value];
-      return enableBorderSide(outputSide, currentProps);
-    }
+function colorSides(
+  sides: readonly (Side | "")[],
+  value: string,
+): Props | false {
+  const color = parseColor(value);
+  if (!color && value !== "dim") return false;
 
-    // style
+  const props: Props = {};
+  for (const side of sides) {
+    if (color) props[`border${side}Color`] = color;
+    else props[`border${side}DimColor`] = true;
+  }
+  return props;
+}
+
+export const BORDER_TRANSFORMER_MAP: UtilityTransformers = {
+  border: (value, currentProps) => {
+    if (!value) return showSides(ALL_SIDES, currentProps);
     if (isBoxStyle(value)) return { borderStyle: kebabCaseToCamelCase(value) };
 
-    // color
-    if (isColor(value)) return { borderColor: kebabCaseToCamelCase(value) };
-
-    // dim color
-    if (value === "dim") return { borderDimColor: true };
-
     const [side, sideValue] = parseFragment(value);
-    if (isSide(side) && sideValue) {
-      const outputSide = SIDES_AND_CORNERS_MAP[side];
-
-      // color by side
-      if (isColor(sideValue)) {
-        const property = kebabCaseToCamelCase(`border-${outputSide}-color`);
-        const value = kebabCaseToCamelCase(sideValue);
-        return { [property]: value };
-      }
-
-      // dim color by side
-      if (sideValue === "dim") {
-        const property = kebabCaseToCamelCase(`border-${outputSide}-dim-color`);
-        return { [property]: true };
-      }
-    }
-
-    return false;
+    if (!isBorderSide(side)) return colorSides([""], value);
+    if (!sideValue) return showSides(BORDER_SIDES[side], currentProps);
+    return colorSides(BORDER_SIDES[side], sideValue);
   },
 };

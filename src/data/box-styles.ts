@@ -10,5 +10,5 @@ export const BOX_STYLES = [
 ] as const;
 export type BoxStyle = (typeof BOX_STYLES)[number];
 export function isBoxStyle(boxStyle?: unknown): boxStyle is BoxStyle {
-  return BOX_STYLES.includes(boxStyle as any);
+  return (BOX_STYLES as readonly unknown[]).includes(boxStyle);
 }

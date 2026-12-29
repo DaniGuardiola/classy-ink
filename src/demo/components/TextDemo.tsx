@@ -1,6 +1,8 @@
-import { COLORS } from "../../data/colors.js";
-import { Box, Text } from "../../index.js"; // "classy-ink"
-import { DemoPageTitle } from "./DemoComponents.js";
+import type { ReactNode } from "react";
+
+import { COLORS } from "../../data/colors.ts";
+import { Box, Text } from "../../index.ts"; // "classy-ink"
+import { DemoPageTitle } from "./DemoComponents.tsx";
 
 const LOREM_IPSUM =
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Pellentesque interdum fermentum sollicitudin. Quisque facilisis orci eget dapibus, eu ullamcorper risus pharetra.";
@@ -15,7 +17,7 @@ function Column1() {
         </Box>
       </Box>
       <Box class="flex-col">
-        <Text class="italic">truncate (or whitespace-wrap)</Text>
+        <Text class="italic">truncate (or whitespace-nowrap)</Text>
         <Box class="border flex-row">
           <Text class="truncate">{LOREM_IPSUM}</Text>
         </Box>
@@ -91,7 +93,7 @@ function Column5() {
   );
 }
 
-export function TextDemo() {
+export function TextDemo(): ReactNode {
   return (
     <Box class="flex-col px-1 grow gap-1">
       <DemoPageTitle>Text utilities</DemoPageTitle>
